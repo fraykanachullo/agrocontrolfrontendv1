@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:sqflite/sqflite.dart';
 import '../network/connectivity_service.dart';
 import '../network/dio_client.dart';
 import '../network/api_endpoints.dart';
 import '../database/app_database.dart';
+import 'remote_merge.dart';
 import 'sync_queue_service.dart';
 
 enum SyncStatus { idle, syncing, error }
@@ -38,15 +38,16 @@ class SyncManager {
     });
     _refreshPendingCount();
     _periodicRefresh = Timer.periodic(const Duration(seconds: 10), (_) => _refreshPendingCount());
-    _queueService.clearStuck().then((c) {
-      if (c > 0) _refreshPendingCount();
-    });
     Future.delayed(const Duration(seconds: 3), () => syncPending());
   }
 
   Future<void> refreshPendingCount() async {
     await _refreshPendingCount();
   }
+
+  /// Orden de subida: primero las campañas, para que el servidor ya las tenga
+  /// cuando lleguen sus labores, gastos y despachos.
+  static const _ordenTablas = ['campanas', 'actividades', 'transacciones', 'cosechas'];
 
   Future<void> syncPending() async {
     if (_currentStatus == SyncStatus.syncing) return;
@@ -58,76 +59,61 @@ class SyncManager {
 
     try {
       final pending = await _queueService.getPending();
-      if (pending.isEmpty) {
-        _updateStatus(SyncStatus.idle);
-        return;
-      }
-
-      final byTable = <String, List<SyncOperation>>{};
-      for (final op in pending) {
-        byTable.putIfAbsent(op.tabla, () => []).add(op);
-      }
-
-      for (final entry in byTable.entries) {
-        final creates = entry.value.where((o) => o.operacion != 'liquidar').toList();
-        final liquidaciones = entry.value.where((o) => o.operacion == 'liquidar').toList();
-        if (creates.isNotEmpty) await _syncBatch(entry.key, 'create', creates);
-        if (liquidaciones.isNotEmpty) await _syncBatch(entry.key, 'liquidar', liquidaciones);
+      var todoBien = true;
+      for (final tabla in _ordenTablas) {
+        final deTabla = pending.where((o) => o.tabla == tabla);
+        final altas = deTabla.where((o) => o.operacion == 'create').toList();
+        final liquidaciones = deTabla.where((o) => o.operacion == 'liquidar').toList();
+        // Las ediciones ('update') se quedan en la cola: el servidor aún no las recibe.
+        if (altas.isNotEmpty) todoBien &= await _syncBatch(tabla, 'create', altas);
+        if (liquidaciones.isNotEmpty) todoBien &= await _syncBatch(tabla, 'liquidar', liquidaciones);
       }
 
       await _refreshPendingCount();
-      final remaining = await _queueService.getPendingCount();
-      if (remaining == 0) onServerOk?.call(DateTime.now());
-      _updateStatus(remaining > 0 ? SyncStatus.error : SyncStatus.idle);
+      if (todoBien) onServerOk?.call(DateTime.now());
+      _updateStatus(todoBien ? SyncStatus.idle : SyncStatus.error);
     } catch (e) {
       _updateStatus(SyncStatus.error);
     }
   }
 
-  Future<void> _syncBatch(String tabla, String operacion, List<SyncOperation> operations) async {
+  /// Sube un lote. Lo que el servidor rechaza o no llega se queda en la cola
+  /// para reintentar: nunca se descarta sin subir. Devuelve true si todo subió.
+  Future<bool> _syncBatch(String tabla, String operacion, List<SyncOperation> operations) async {
     final endpoint = _getEndpoint(tabla, operacion);
-    if (endpoint == null) return;
+    if (endpoint == null) return false;
 
     final registros = operations.map((op) => {
-      'uuid_local': op.uuidLocal,
       ...op.datos,
+      'uuid_local': op.uuidLocal,
     }).toList();
 
     try {
-      final response = await _dioClient.dio.post(
-        endpoint,
-        data: {'registros': registros},
-      );
+      final response = await _dioClient.dio.post(endpoint, data: {'registros': registros});
+      if (response.statusCode != 200) return false;
 
-      if (response.statusCode == 200) {
-        final data = response.data['data'];
-        final confirmados = data['confirmados'] as List<dynamic>? ?? [];
-
-        for (final confirmado in confirmados) {
-          final uuid = confirmado['uuid_local'] as String;
-          final idRemoto = confirmado['id_remoto'] as int;
-          await _queueService.markRecordSynced(tabla, uuid, idRemoto);
-          final op = operations.firstWhere((o) => o.uuidLocal == uuid);
-          if (op.id != null) await _queueService.delete(op.id!);
-        }
-
-        final rechazados = data['rechazados'] as List<dynamic>? ?? [];
-        for (final rechazado in rechazados) {
-          final uuid = rechazado['uuid_local'] as String;
-          final op = operations.firstWhere((o) => o.uuidLocal == uuid);
-          final currentIntentos = await _queueService.incrementAttempts(op.id!);
-          if (currentIntentos >= 3) {
-            await _queueService.delete(op.id!);
-          }
-        }
-      }
-    } catch (e) {
-      for (final op in operations) {
-        final currentIntentos = await _queueService.incrementAttempts(op.id!);
-        if (currentIntentos >= 5) {
+      final data = response.data['data'];
+      final confirmados = data['confirmados'] as List<dynamic>? ?? [];
+      for (final confirmado in confirmados) {
+        final uuid = confirmado['uuid_local'] as String;
+        await _queueService.markRecordSynced(tabla, uuid, confirmado['id_remoto'] as int);
+        for (final op in operations.where((o) => o.uuidLocal == uuid && o.id != null)) {
           await _queueService.delete(op.id!);
         }
       }
+
+      final rechazados = data['rechazados'] as List<dynamic>? ?? [];
+      for (final rechazado in rechazados) {
+        for (final op in operations.where((o) => o.uuidLocal == rechazado['uuid_local'] && o.id != null)) {
+          await _queueService.incrementAttempts(op.id!);
+        }
+      }
+      return rechazados.isEmpty;
+    } catch (e) {
+      for (final op in operations.where((o) => o.id != null)) {
+        await _queueService.incrementAttempts(op.id!);
+      }
+      return false;
     }
   }
 
@@ -159,113 +145,12 @@ class SyncManager {
         ApiEndpoints.syncPull(DateTime.now().subtract(const Duration(days: 30))),
       );
       if (response.statusCode == 200) {
-        final data = response.data['data'];
-        await _mergeRemoteData(data);
+        await mezclarDatosRemotos(await AppDatabase.database, response.data['data'] as Map<String, dynamic>);
         onServerOk?.call(DateTime.now());
         return true;
       }
     } catch (_) {}
     return false;
-  }
-
-  Future<void> _mergeRemoteData(Map<String, dynamic> data) async {
-    final db = await AppDatabase.database;
-
-    final campanas = data['campanas'] as List<dynamic>? ?? [];
-    for (final c in campanas) {
-      await db.insert('campanas', {
-        'id': c['id'],
-        'user_id': c['user_id'] ?? 2,
-        'nombre': c['nombre'],
-        'cultivo': c['cultivo'],
-        'extension': c['extension'],
-        'tipo_extension': c['tipo_extension'],
-        'latitud': c['latitud'],
-        'longitud': c['longitud'],
-        'estado': c['estado'],
-        'fecha_inicio': c['fecha_inicio'],
-        'fecha_cierre': c['fecha_cierre'],
-        'created_at': c['created_at'] ?? DateTime.now().toIso8601String(),
-        'is_synced': 1,
-        'uuid_local': c['uuid_local'],
-      });
-    }
-
-    final actividades = data['actividades'] as List<dynamic>? ?? [];
-    for (final a in actividades) {
-      await db.insert('actividades', {
-        'id': a['id'],
-        'campana_id': a['campana_id'],
-        'descripcion': a['descripcion'],
-        'fecha': a['fecha'],
-        'created_at': a['created_at'] ?? DateTime.now().toIso8601String(),
-        'is_synced': 1,
-        'uuid_local': a['uuid_local'],
-      });
-    }
-
-    final transacciones = data['transacciones'] as List<dynamic>? ?? [];
-    for (final t in transacciones) {
-      await db.insert('transacciones', {
-        'id': t['id'],
-        'campana_id': t['campana_id'],
-        'tipo': t['tipo'] == 'egreso' ? 'gasto' : t['tipo'],
-        'categoria': t['categoria'],
-        'etapa': t['etapa'],
-        'monto': t['monto'],
-        'descripcion': t['descripcion'],
-        'fecha': t['fecha'],
-        'estado_pago': t['estado_pago'],
-        'created_at': t['created_at'] ?? DateTime.now().toIso8601String(),
-        'is_synced': 1,
-        'uuid_local': t['uuid_local'],
-      });
-    }
-
-    final cosechas = data['cosechas_envios'] as List<dynamic>? ?? [];
-    for (final c in cosechas) {
-      await db.insert('cosechas', {
-        'id': c['id'],
-        'campana_id': c['campana_id'],
-        'tipo_venta': c['tipo_venta'],
-        'modo_cosecha': c['modo_cosecha'],
-        'tipo_calculo_venta': c['tipo_calculo_venta'],
-        'unidad_empaque': c['unidad_empaque'],
-        'total_bultos': c['total_bultos'],
-        'peso_total_kg': c['peso_total_kg'],
-        'cantidad_unidades': c['cantidad_unidades'],
-        'conductor': c['conductor'],
-        'mercado_destino': c['mercado_destino'],
-        'estado': c['estado'],
-        'precio_unitario': c['precio_unitario'],
-        'descuentos_logistica': c['descuentos_logistica'],
-        'monto_neto_final': c['monto_neto_final'],
-        'fecha_envio': c['fecha_envio'],
-        'fecha_liquidacion': c['fecha_liquidacion'],
-        'created_at': c['created_at'] ?? DateTime.now().toIso8601String(),
-        'is_synced': 1,
-        'uuid_local': c['uuid_local'],
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-    }
-
-    final detalles = data['cosecha_envio_detalles'] as List<dynamic>? ?? [];
-    for (final d in detalles) {
-      await db.insert('cosecha_detalles', {
-        'id': d['id'],
-        'cosecha_id': d['cosecha_envio_id'],
-        'categoria': d['categoria'],
-        'simbolo': d['simbolo'],
-        'posicion_fila': d['posicion_fila'],
-        'cantidad_bultos': d['cantidad_bultos'] ?? 0,
-        'peso_promedio_bulto_kg': d['peso_promedio_bulto_kg'],
-        'peso_kg': d['peso_kg'],
-        'precio_venta': d['precio_venta'],
-        'monto_parcial': d['monto_parcial'],
-        'created_at': DateTime.now().toIso8601String(),
-        'is_synced': 1,
-        'uuid_local': d['uuid_local'],
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-    }
   }
 
   void _updateStatus(SyncStatus status) {

@@ -266,7 +266,6 @@ final planillaLocalDatasourceProvider = Provider<PlanillaLocalDatasource>((
 
 final campanaRepositoryProvider = Provider<CampanaRepository>((ref) {
   return CampanaRepositoryImpl(
-    ref.watch(campanaRemoteDatasourceProvider),
     ref.watch(campanaLocalDatasourceProvider),
     ref.watch(syncQueueServiceProvider),
   );
@@ -527,8 +526,10 @@ class CuadernoNotifier extends StateNotifier<CuadernoState> {
     await _syncQueue.enqueue(
       tabla: 'actividades',
       operacion: 'create',
+      uuidLocal: uuidLocal,
       datos: {
         'campana_id': campanaId,
+        'campana_uuid': await _localDatasource.uuidDe('campanas', campanaId),
         'descripcion': descripcion,
         'fecha': fecha,
       },
@@ -588,8 +589,10 @@ class CuadernoNotifier extends StateNotifier<CuadernoState> {
     await _syncQueue.enqueue(
       tabla: 'transacciones',
       operacion: 'create',
+      uuidLocal: uuidLocal,
       datos: {
         'campana_id': campanaId,
+        'campana_uuid': await _localDatasource.uuidDe('campanas', campanaId),
         'tipo': tipo,
         'categoria': categoria,
         'monto': monto,
@@ -776,8 +779,10 @@ class CosechasNotifier extends StateNotifier<CosechasState> {
     await _syncQueue.enqueue(
       tabla: 'cosechas',
       operacion: 'create',
+      uuidLocal: uuidLocal,
       datos: {
         'campana_id': campanaId,
+        'campana_uuid': await _localDatasource.uuidDe('campanas', campanaId),
         'tipo_venta': tipoVenta,
         'modo_cosecha': modoCosecha,
         'tipo_calculo_venta': tipoCalculoVenta,
@@ -896,6 +901,7 @@ class CosechasNotifier extends StateNotifier<CosechasState> {
     await _syncQueue.enqueue(
       tabla: 'cosechas',
       operacion: 'liquidar',
+      uuidLocal: cosechaUuid,
       datos: {
         'cosecha_uuid': cosechaUuid,
         'precio_unitario': precioUnitarioGlobal,

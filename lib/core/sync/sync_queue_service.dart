@@ -56,9 +56,11 @@ class SyncQueueService {
     required String tabla,
     required String operacion,
     required Map<String, dynamic> datos,
+    /// uuid del registro local: es lo que el servidor guarda para reconocerlo.
+    String? uuidLocal,
   }) async {
     final db = await AppDatabase.database;
-    final uuidLocal = generateUuid();
+    uuidLocal ??= generateUuid();
     final now = DateTime.now().toIso8601String();
 
     await db.insert('sync_queue', {
@@ -131,11 +133,30 @@ class SyncQueueService {
     if (tableName != null) {
       await db.update(
         tableName,
-        {'is_synced': 1, 'id': remoteId},
+        {'is_synced': 1, 'id_remoto': remoteId},
         where: 'uuid_local = ?',
         whereArgs: [uuidLocal],
       );
     }
+  }
+
+  /// Quita el alta pendiente de un registro que se borró antes de subir.
+  Future<void> descartarAlta(String tabla, String uuidLocal) async {
+    final db = await AppDatabase.database;
+    await db.delete('sync_queue',
+        where: "tabla = ? AND uuid_local = ? AND operacion = 'create'", whereArgs: [tabla, uuidLocal]);
+  }
+
+  /// Si el registro aún no subió, aplica el cambio a su alta pendiente para
+  /// que suba ya corregido. Devuelve false si no había alta pendiente.
+  Future<bool> actualizarAlta(String tabla, String uuidLocal, Map<String, dynamic> cambios) async {
+    final db = await AppDatabase.database;
+    final filas = await db.query('sync_queue',
+        where: "tabla = ? AND uuid_local = ? AND operacion = 'create'", whereArgs: [tabla, uuidLocal], limit: 1);
+    if (filas.isEmpty) return false;
+    final op = SyncOperation.fromMap(filas.first);
+    await db.update('sync_queue', {'datos': jsonEncode({...op.datos, ...cambios})}, where: 'id = ?', whereArgs: [op.id]);
+    return true;
   }
 
   Future<void> clear() async {

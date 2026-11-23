@@ -9,7 +9,7 @@ class AppDatabase {
   static Database? _database;
 
   static const nombreArchivo = 'agrocontrol.db';
-  static const version = 12;
+  static const version = 13;
 
   static Future<Database> get database async {
     if (_database != null) return _database!;
@@ -87,6 +87,9 @@ class AppDatabase {
       await _moverIncidencias(db);
       await _createPlantillasTable(db);
       await _seedPlantillas(db);
+    }
+    if (oldVersion < 13) {
+      await _addIdRemoto(db);
     }
   }
 
@@ -181,6 +184,14 @@ class AppDatabase {
       try {
         await db.execute('ALTER TABLE cosechas ADD COLUMN $col');
       } catch (_) {}
+    }
+  }
+
+  /// v13: id que el servidor le dio a cada registro. El id local nunca se
+  /// cambia (antes se pisaba con el del servidor y se rompían las relaciones).
+  static Future<void> _addIdRemoto(Database db) async {
+    for (final tabla in ['campanas', 'actividades', 'transacciones', 'cosechas', 'cosecha_detalles']) {
+      await db.execute('ALTER TABLE $tabla ADD COLUMN id_remoto INTEGER');
     }
   }
 
@@ -301,6 +312,7 @@ class AppDatabase {
     await _createCosechaClasesTable(db);
     await _createCosechaDetallesTable(db);
     await _createPlanillasTable(db);
+    await _addIdRemoto(db);
   }
 
   /// Terreno: propio o alquilado, con su área, unidad (no cambia: RN-02) y ubicación GPS.

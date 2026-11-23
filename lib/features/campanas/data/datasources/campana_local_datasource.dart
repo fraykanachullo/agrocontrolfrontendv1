@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/sync/sync_queue_service.dart';
 import '../models/campana_model.dart';
 
 /// Se intentó registrar en una campaña cerrada (RN-01: solo lectura).
@@ -75,24 +76,35 @@ class CampanaLocalDatasource {
 
   // ── Corregir registros del cuaderno (aún solo local: la cola de sync solo sube altas) ──
 
-  Future<void> updateTransaccion(int id, Map<String, dynamic> data) async {
+  Future<void> updateTransaccion(int id, Map<String, dynamic> data) => _corregir('transacciones', id, data);
+
+  Future<void> deleteTransaccion(int id) => _borrar('transacciones', id);
+
+  Future<void> updateActividad(int id, Map<String, dynamic> data) => _corregir('actividades', id, data);
+
+  Future<void> deleteActividad(int id) => _borrar('actividades', id);
+
+  /// uuid de un registro local (lo que el servidor usa para reconocerlo).
+  Future<String?> uuidDe(String tabla, int id) async {
     final db = await AppDatabase.database;
-    await db.update('transacciones', data, where: 'id = ?', whereArgs: [id]);
+    final filas = await db.query(tabla, columns: ['uuid_local'], where: 'id = ?', whereArgs: [id], limit: 1);
+    return filas.isEmpty ? null : filas.first['uuid_local'] as String?;
   }
 
-  Future<void> deleteTransaccion(int id) async {
+  /// Si aún no subió, el alta pendiente se corrige para que suba bien.
+  Future<void> _corregir(String tabla, int id, Map<String, dynamic> data) async {
     final db = await AppDatabase.database;
-    await db.delete('transacciones', where: 'id = ?', whereArgs: [id]);
+    await db.update(tabla, data, where: 'id = ?', whereArgs: [id]);
+    final uuid = await uuidDe(tabla, id);
+    if (uuid != null) await SyncQueueService().actualizarAlta(tabla, uuid, data);
   }
 
-  Future<void> updateActividad(int id, Map<String, dynamic> data) async {
+  /// Si aún no subió, se descarta su alta: no debe llegar al servidor.
+  Future<void> _borrar(String tabla, int id) async {
+    final uuid = await uuidDe(tabla, id);
     final db = await AppDatabase.database;
-    await db.update('actividades', data, where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> deleteActividad(int id) async {
-    final db = await AppDatabase.database;
-    await db.delete('actividades', where: 'id = ?', whereArgs: [id]);
+    await db.delete(tabla, where: 'id = ?', whereArgs: [id]);
+    if (uuid != null) await SyncQueueService().descartarAlta(tabla, uuid);
   }
 
   Future<void> updateIncidencia(int id, Map<String, dynamic> data) async {
