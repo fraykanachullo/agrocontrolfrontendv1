@@ -16,6 +16,7 @@ import '../../../cosechas/presentation/liquidacion_model.dart';
 import '../../../cuaderno/domain/entities/incidencia.dart';
 import '../widgets/tendencia_campana.dart';
 import '../../../planillas/presentation/screens/plantillas_screen.dart' show plantillaDeCultivoProvider;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 final _amount = NumberFormat('#,##0.00', 'es_419');
 final _count = NumberFormat('#,##0', 'es_419');
@@ -186,7 +187,7 @@ class _ResumenScreenState extends ConsumerState<ResumenScreen> {
         const SizedBox(height: 24),
         AgroActionButton(
           label: 'Compartir resumen por WhatsApp',
-          icon: Icons.share_rounded,
+          icon: LucideIcons.share2,
           primary: true,
           height: 56,
           onPressed: () => _share(campana, f),
@@ -194,7 +195,7 @@ class _ResumenScreenState extends ConsumerState<ResumenScreen> {
         const SizedBox(height: 10),
         AgroActionButton(
           label: 'Ver historial completo',
-          icon: Icons.calendar_month_rounded,
+          icon: LucideIcons.calendarDays,
           height: 54,
           onPressed: () => context.push('/c/${campana.id}/historial'),
         ),
@@ -202,13 +203,13 @@ class _ResumenScreenState extends ConsumerState<ResumenScreen> {
         if (campana.isActive)
           TextButton.icon(
             onPressed: () => closeCampanaFlow(context, ref, campana),
-            icon: Icon(Icons.lock_outline_rounded, color: AppColors.error),
+            icon: Icon(LucideIcons.lock, color: AppColors.error),
             label: Text('Cerrar campaña', style: TextStyle(color: AppColors.error)),
           )
         else
           TextButton.icon(
             onPressed: () => context.push('/nueva-campana'),
-            icon: const Icon(Icons.eco_rounded),
+            icon: const Icon(LucideIcons.leaf),
             label: const Text('Iniciar nueva campaña'),
           ),
       ],
@@ -265,7 +266,7 @@ class _Header extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(campana.isClosed ? Icons.check_circle_rounded : Icons.timelapse_rounded, size: 14, color: color),
+                  Icon(campana.isClosed ? LucideIcons.circleCheck : LucideIcons.timer, size: 14, color: color),
                   const SizedBox(width: 4),
                   Text(
                     campana.isClosed ? 'Campaña cerrada' : 'Campaña en curso',
@@ -308,19 +309,19 @@ class _VerdictCard extends StatelessWidget {
     final (Color color, IconData icon, String titulo, String mensaje) = switch ((sinVentas, gano)) {
       (true, _) => (
           AppColors.warning,
-          Icons.hourglass_top_rounded,
+          LucideIcons.hourglass,
           'AÚN SIN VENTAS',
           'El resultado se irá formando con cada venta y liquidación. Por ahora llevas invertido ${_soles(f.gastos)}.',
         ),
       (false, true) => (
           AppColors.positive,
-          Icons.sentiment_satisfied_alt_rounded,
+          LucideIcons.laugh,
           campana.isClosed ? '¡BUENA CAMPAÑA!' : 'VAS GANANDO',
           'Por cada S/ 1 invertido recuperaste S/ ${f.retornoPorSol?.toStringAsFixed(2) ?? '—'}.',
         ),
       (false, false) => (
           AppColors.expense,
-          Icons.sentiment_dissatisfied_rounded,
+          LucideIcons.frown,
           campana.isClosed ? 'CAMPAÑA EN PÉRDIDA' : 'AÚN EN PÉRDIDA',
           'Faltan ${_soles(f.utilidad.abs())} para recuperar lo invertido.',
         ),
@@ -368,12 +369,12 @@ class _VerdictCard extends StatelessWidget {
             runSpacing: 8,
             children: [
               _Chip(
-                icon: Icons.percent_rounded,
+                icon: LucideIcons.percent,
                 label: 'Rentabilidad',
                 value: f.rentabilidad == null ? '—' : '${f.rentabilidad!.toStringAsFixed(1)}%',
               ),
               _Chip(
-                icon: Icons.paid_outlined,
+                icon: LucideIcons.circleDollarSign,
                 label: 'Retorno',
                 value: f.retornoPorSol == null ? '—' : '${f.retornoPorSol!.toStringAsFixed(2)}x',
               ),
@@ -447,19 +448,19 @@ class _PendingCard extends StatelessWidget {
       child: Column(
         children: [
           if (f.porCobrarLiquidado > 0)
-            fila(Icons.schedule_rounded, 'Liquidado sin cobrar', 'El comisionista aún no paga · no suma a la utilidad', _soles(f.porCobrarLiquidado), AppColors.warning),
+            fila(LucideIcons.clock, 'Liquidado sin cobrar', 'El comisionista aún no paga · no suma a la utilidad', _soles(f.porCobrarLiquidado), AppColors.warning),
           if (f.ingresosPorCobrar > 0)
-            fila(Icons.north_east_rounded, 'Ventas fiadas', 'Te deben · no suma a la utilidad', _soles(f.ingresosPorCobrar), AppColors.warning),
+            fila(LucideIcons.arrowUpRight, 'Ventas fiadas', 'Te deben · no suma a la utilidad', _soles(f.ingresosPorCobrar), AppColors.warning),
           if (f.despachosSinLiquidar > 0)
             fila(
-              Icons.local_shipping_outlined,
+              LucideIcons.truck,
               '${f.despachosSinLiquidar} despacho${f.despachosSinLiquidar == 1 ? '' : 's'} sin liquidar',
               '${_count.format(f.bultosSinLiquidar)} ${f.unidad}s · el resultado aún puede cambiar',
               estimado == null ? '—' : '≈ ${_soles(estimado)}',
               AppColors.info,
             ),
           if (f.gastosPorPagar > 0)
-            fila(Icons.pending_actions_rounded, 'Debes', 'Gastos fiados por pagar', '-${_soles(f.gastosPorPagar)}', AppColors.expense),
+            fila(LucideIcons.clockAlert, 'Debes', 'Gastos fiados por pagar', '-${_soles(f.gastosPorPagar)}', AppColors.expense),
         ],
       ),
     );
@@ -502,9 +503,9 @@ class _CycleCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              hito(Icons.flag_outlined, 'Inicio', campana.fechaInicio),
-              hito(Icons.spa_outlined, 'Siembra', siembra),
-              hito(Icons.agriculture_outlined, '1.ª cosecha', primeraCosecha),
+              hito(LucideIcons.flag, 'Inicio', campana.fechaInicio),
+              hito(LucideIcons.sprout, 'Siembra', siembra),
+              hito(LucideIcons.tractor, '1.ª cosecha', primeraCosecha),
             ],
           ),
           const Divider(height: 24),
@@ -561,7 +562,7 @@ class _IncidentsCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.verified_outlined, color: AppColors.positive),
+            Icon(LucideIcons.badgeCheck, color: AppColors.positive),
             const SizedBox(width: 10),
             Expanded(child: Text('Sin plagas, heladas ni otros problemas registrados.', style: text.bodySmall)),
           ],
@@ -628,7 +629,7 @@ class _Breakdown extends StatelessWidget {
       child: Column(
         children: [
           _Line(
-            icon: Icons.storefront_outlined,
+            icon: LucideIcons.store,
             title: 'Ventas de cosecha',
             subtitle: f.ventas == 0
                 ? 'Sin ventas liquidadas'
@@ -637,19 +638,19 @@ class _Breakdown extends StatelessWidget {
           ),
           if (f.ingresosDirectos > 0)
             _Line(
-              icon: Icons.savings_outlined,
+              icon: LucideIcons.piggyBank,
               title: 'Ingresos directos',
               subtitle: 'Ventas menores y otros ingresos',
               amount: f.ingresosDirectos,
             ),
           _Line(
-            icon: Icons.handshake_outlined,
+            icon: LucideIcons.handshake,
             title: 'Comisión y flete',
             subtitle: 'Descontado en las liquidaciones',
             amount: -f.descuentos,
           ),
           _Line(
-            icon: Icons.agriculture_outlined,
+            icon: LucideIcons.tractor,
             title: 'Inversión en campo',
             subtitle: 'Jornales, insumos, maquinaria…',
             amount: -f.gastos,
@@ -660,7 +661,7 @@ class _Breakdown extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(14)),
             child: Row(
               children: [
-                Icon(Icons.account_balance_wallet_outlined, color: AppColors.accent, size: 20),
+                Icon(LucideIcons.wallet, color: AppColors.accent, size: 20),
                 const SizedBox(width: 8),
                 Expanded(child: Text('Te queda', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
                 Text(
@@ -746,7 +747,7 @@ class _UnitMetrics extends StatelessWidget {
       columnas: 2,
       children: [
         _MetricCard(
-          icon: Icons.inventory_2_outlined,
+          icon: LucideIcons.package,
           label: 'Costo por ${f.unidad}',
           value: money(costo),
           caption: (costo != null && pesoEnvaseKg != null)
@@ -754,21 +755,21 @@ class _UnitMetrics extends StatelessWidget {
               : 'Tu precio de equilibrio',
         ),
         _MetricCard(
-          icon: Icons.point_of_sale_outlined,
+          icon: LucideIcons.receipt,
           label: 'Venta promedio',
           value: money(venta),
           caption: 'Neto por ${f.unidad}',
           color: AppColors.positive,
         ),
         _MetricCard(
-          icon: Icons.savings_outlined,
+          icon: LucideIcons.piggyBank,
           label: 'Margen',
           value: margen == null ? '—' : '${margen < 0 ? '-' : '+'}${_soles(margen.abs())}',
           caption: 'Ganancia por ${f.unidad}',
           color: margen == null ? null : (margen < 0 ? AppColors.expense : AppColors.positive),
         ),
         _MetricCard(
-          icon: Icons.scale_outlined,
+          icon: LucideIcons.scale,
           label: 'Rendimiento',
           value: rendimiento == null ? '—' : _count.format(rendimiento),
           caption: (rendimiento != null && pesoEnvaseKg != null)
@@ -776,7 +777,7 @@ class _UnitMetrics extends StatelessWidget {
               : '${f.unidad}s por $unidadArea',
         ),
         _MetricCard(
-          icon: Icons.landscape_outlined,
+          icon: LucideIcons.mountain,
           label: 'Costo por $unidadArea',
           value: money(costoArea),
           caption: campana.tipoExtension == 'hectarea' || hectareas <= 0
@@ -784,7 +785,7 @@ class _UnitMetrics extends StatelessWidget {
               : '≈ ${_soles(f.gastos / hectareas)} por ha',
         ),
         _MetricCard(
-          icon: Icons.trending_down_rounded,
+          icon: LucideIcons.trendingDown,
           label: 'Merma',
           value: f.mermaPct == null ? '—' : '${f.mermaPct!.toStringAsFixed(1)}%',
           caption: f.mermaPct == null ? 'Sin despachos liquidados' : '${_count.format(f.merma)} ${f.unidad}s perdidos',

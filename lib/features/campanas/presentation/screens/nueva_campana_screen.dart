@@ -14,6 +14,7 @@ import '../../../terrenos/domain/terreno.dart';
 import '../../../terrenos/presentation/widgets/ubicacion_card.dart';
 import '../../data/repositories/campana_repository_impl.dart' show kLocalUserId;
 import '../campaign_display.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Nueva campaña (RF-01): un terreno + un cultivo. La fecha de siembra no se
 /// pide aquí: se marca en el cuaderno con la labor de siembra.
@@ -242,7 +243,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Text('Nueva campaña', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ],
@@ -295,7 +296,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
               children: [
                 for (final c in [..._cultivos, _otroCultivo])
                   SelectPill(
-                    icon: Icons.eco_rounded,
+                    icon: LucideIcons.leaf,
                     label: c == _otroCultivo ? c : '${cropEmoji(c)} $c',
                     selected: _cultivo == c,
                     onTap: () {
@@ -319,7 +320,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
               controller: _variedadCtrl,
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(hintText: 'Variedad (opcional)', prefixIcon: Icon(Icons.spa_outlined)),
+              decoration: const InputDecoration(hintText: 'Variedad (opcional)', prefixIcon: Icon(LucideIcons.sprout)),
             ),
             const SizedBox(height: 22),
 
@@ -333,7 +334,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: areaTerreno > 0 ? '${_fmtArea(areaTerreno)} (todo el terreno)' : '0',
-                  prefixIcon: const Icon(Icons.square_foot_rounded),
+                  prefixIcon: const Icon(LucideIcons.landPlot),
                   suffixText: _unidadCorta(unidad, _areaSembrada(elegido)),
                 ),
               ),
@@ -358,7 +359,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  Icon(Icons.event_rounded, color: AppColors.accent),
+                  Icon(LucideIcons.calendar, color: AppColors.accent),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -369,13 +370,13 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
                       ],
                     ),
                   ),
-                  Icon(Icons.edit_calendar_rounded, size: 20, color: AppColors.textMuted),
+                  Icon(LucideIcons.calendarCog, size: 20, color: AppColors.textMuted),
                 ],
               ),
             ),
             const SizedBox(height: 10),
             _Aviso(
-              icon: Icons.spa_rounded,
+              icon: LucideIcons.sprout,
               text: 'La fecha de siembra no se pide aquí. Cuando siembres, registra la labor «Siembra» en el Cuaderno '
                   'y la campaña pasa a la etapa de crecimiento.',
             ),
@@ -393,8 +394,8 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
               const SizedBox(height: 10),
               OptionTiles<bool>(
                 options: const [
-                  (true, 'Ya pagué', Icons.check_circle_rounded),
-                  (false, 'Debo', Icons.pending_actions_rounded),
+                  (true, 'Ya pagué', LucideIcons.circleCheck),
+                  (false, 'Debo', LucideIcons.clockAlert),
                 ],
                 selected: _alquilerPagado,
                 onSelected: (v) => setState(() => _alquilerPagado = v),
@@ -415,7 +416,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
                 _nombreEditado = _nombreCtrl.text.trim().isNotEmpty;
                 setState(() {});
               },
-              decoration: const InputDecoration(hintText: 'Ej. Tomate · La Pampa 2026', prefixIcon: Icon(Icons.edit_rounded)),
+              decoration: const InputDecoration(hintText: 'Ej. Tomate · La Pampa 2026', prefixIcon: Icon(LucideIcons.pencil)),
             ),
             const SizedBox(height: 18),
             RecordSummary(text: _resumen(elegido)),
@@ -454,13 +455,13 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
             controller: _terrenoNombreCtrl,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => _refrescar(null),
-            decoration: const InputDecoration(hintText: 'Nombre del terreno. Ej. La Pampa', prefixIcon: Icon(Icons.landscape_rounded)),
+            decoration: const InputDecoration(hintText: 'Nombre del terreno. Ej. La Pampa', prefixIcon: Icon(LucideIcons.mountain)),
           ),
           const SizedBox(height: 12),
           OptionTiles<String>(
             options: const [
-              ('propio', 'Propio', Icons.home_rounded),
-              ('alquilado', 'Alquilado', Icons.handshake_rounded),
+              ('propio', 'Propio', LucideIcons.house),
+              ('alquilado', 'Alquilado', LucideIcons.handshake),
             ],
             selected: _tenencia,
             onSelected: (v) => setState(() => _tenencia = v),
@@ -474,7 +475,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(hintText: 'Área', prefixIcon: Icon(Icons.square_foot_rounded)),
+                  decoration: const InputDecoration(hintText: 'Área', prefixIcon: Icon(LucideIcons.landPlot)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -499,7 +500,7 @@ class _NuevaCampanaScreenState extends ConsumerState<NuevaCampanaScreen> {
           TextField(
             controller: _referenciaCtrl,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Referencia (opcional). Ej. Sección D, junto al canal', prefixIcon: Icon(Icons.signpost_outlined)),
+            decoration: const InputDecoration(hintText: 'Referencia (opcional). Ej. Sección D, junto al canal', prefixIcon: Icon(LucideIcons.signpost)),
           ),
         ],
       ),
@@ -527,7 +528,7 @@ class _TerrenoTile extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          _IconBox(icon: terreno.esAlquilado ? Icons.handshake_rounded : Icons.home_rounded, selected: selected),
+          _IconBox(icon: terreno.esAlquilado ? LucideIcons.handshake : LucideIcons.house, selected: selected),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -539,7 +540,7 @@ class _TerrenoTile extends StatelessWidget {
             ),
           ),
           Icon(
-            selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+            selected ? LucideIcons.circleDot : LucideIcons.circle,
             color: selected ? AppColors.accent : AppColors.textSubtle,
           ),
         ],
@@ -561,11 +562,11 @@ class _NuevoTerrenoTile extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          _IconBox(icon: Icons.add_location_alt_rounded, selected: selected),
+          _IconBox(icon: LucideIcons.mapPinPlus, selected: selected),
           const SizedBox(width: 12),
           Expanded(child: Text('Nuevo terreno', style: Theme.of(context).textTheme.titleSmall)),
           Icon(
-            selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+            selected ? LucideIcons.circleDot : LucideIcons.circle,
             color: selected ? AppColors.accent : AppColors.textSubtle,
           ),
         ],

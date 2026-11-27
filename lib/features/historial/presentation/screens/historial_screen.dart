@@ -8,6 +8,7 @@ import '../../../../core/widgets/agro_control_app_bar.dart';
 import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../../cuaderno/presentation/screens/cuaderno_screen.dart' show HistorialTimelineItem, historialFilters;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Periodos rápidos del historial.
 enum _Periodo { hoy, semana, mes, campana, elegido }
@@ -108,7 +109,7 @@ class _HistorialScreenState extends ConsumerState<HistorialScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  Icon(Icons.date_range_rounded, color: AppColors.accent),
+                  Icon(LucideIcons.calendarRange, color: AppColors.accent),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -147,7 +148,7 @@ class _HistorialScreenState extends ConsumerState<HistorialScreen> {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    Icon(Icons.event_busy_rounded, color: AppColors.textSubtle, size: 32),
+                    Icon(LucideIcons.calendarX, color: AppColors.textSubtle, size: 32),
                     const SizedBox(height: 8),
                     Text(todos.isEmpty ? 'Nada registrado en este periodo' : 'Sin registros de este tipo', style: text.bodyMedium),
                     const SizedBox(height: 2),

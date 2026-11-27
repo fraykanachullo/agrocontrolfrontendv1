@@ -8,6 +8,7 @@ import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/form_pieces.dart';
 import '../../data/datasources/evidencia_local_datasource.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Formularios del cuaderno: labor (RF-CUA-01), ingreso directo (RF-CUA-06)
 /// e incidencia (RF-CUA-08). Comparten estilo con el de gasto.
@@ -16,34 +17,34 @@ import '../../data/datasources/evidencia_local_datasource.dart';
 const kSiembraLabor = 'Siembra / trasplante';
 
 const _laborTypes = <(String, String, IconData)>[
-  ('Deshierbe', 'Deshierbe', Icons.grass_rounded),
-  ('Riego', 'Riego', Icons.water_drop_rounded),
-  ('Fumigación', 'Fumigación', Icons.pest_control_rounded),
-  ('Abonamiento', 'Abonamiento', Icons.science_rounded),
-  (kSiembraLabor, 'Siembra', Icons.spa_rounded),
-  ('Preparación de suelo', 'Preparación', Icons.agriculture_rounded),
-  ('Surcado', 'Surcado', Icons.view_week_rounded),
-  ('Poda / amarre', 'Poda / amarre', Icons.content_cut_rounded),
-  ('Cosecha', 'Cosecha', Icons.shopping_basket_rounded),
-  ('Otra labor', 'Otra', Icons.more_horiz_rounded),
+  ('Deshierbe', 'Deshierbe', LucideIcons.shovel),
+  ('Riego', 'Riego', LucideIcons.droplet),
+  ('Fumigación', 'Fumigación', LucideIcons.bug),
+  ('Abonamiento', 'Abonamiento', LucideIcons.flaskConical),
+  (kSiembraLabor, 'Siembra', LucideIcons.sprout),
+  ('Preparación de suelo', 'Preparación', LucideIcons.tractor),
+  ('Surcado', 'Surcado', LucideIcons.columns3),
+  ('Poda / amarre', 'Poda / amarre', LucideIcons.scissors),
+  ('Cosecha', 'Cosecha', LucideIcons.shoppingBasket),
+  ('Otra labor', 'Otra', LucideIcons.ellipsis),
 ];
 
 const incomeConcepts = <(String, String, IconData)>[
-  ('Venta en campo', 'Venta en campo', Icons.storefront_rounded),
-  ('Venta menor', 'Venta menor', Icons.shopping_bag_rounded),
-  ('Apoyo / subsidio', 'Apoyo', Icons.volunteer_activism_rounded),
-  ('Otro ingreso', 'Otro', Icons.more_horiz_rounded),
+  ('Venta en campo', 'Venta en campo', LucideIcons.store),
+  ('Venta menor', 'Venta menor', LucideIcons.shoppingBag),
+  ('Apoyo / subsidio', 'Apoyo', LucideIcons.handHeart),
+  ('Otro ingreso', 'Otro', LucideIcons.ellipsis),
 ];
 
 const incidentTypes = <(String, String, IconData)>[
-  ('Plaga', 'Plaga', Icons.bug_report_rounded),
-  ('Enfermedad', 'Enfermedad', Icons.coronavirus_rounded),
-  ('Helada', 'Helada', Icons.ac_unit_rounded),
-  ('Granizo', 'Granizo', Icons.thunderstorm_rounded),
-  ('Agua (falta o exceso)', 'Agua', Icons.water_damage_rounded),
-  ('Robo', 'Robo', Icons.report_rounded),
-  ('Transporte', 'Transporte', Icons.car_crash_rounded),
-  ('Otra incidencia', 'Otra', Icons.more_horiz_rounded),
+  ('Plaga', 'Plaga', LucideIcons.bug),
+  ('Enfermedad', 'Enfermedad', LucideIcons.biohazard),
+  ('Helada', 'Helada', LucideIcons.snowflake),
+  ('Granizo', 'Granizo', LucideIcons.cloudLightning),
+  ('Agua (falta o exceso)', 'Agua', LucideIcons.waves),
+  ('Robo', 'Robo', LucideIcons.octagonAlert),
+  ('Transporte', 'Transporte', LucideIcons.carFront),
+  ('Otra incidencia', 'Otra', LucideIcons.ellipsis),
 ];
 
 Future<void> showLaborSheet(
@@ -185,9 +186,9 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
           const StepTitle(number: 2, title: '¿Qué tan grave?'),
           OptionTiles<String>(
             options: const [
-              ('Baja', 'Baja', Icons.sentiment_satisfied_rounded),
-              ('Media', 'Media', Icons.sentiment_neutral_rounded),
-              ('Alta', 'Alta', Icons.sentiment_very_dissatisfied_rounded),
+              ('Baja', 'Baja', LucideIcons.smile),
+              ('Media', 'Media', LucideIcons.meh),
+              ('Alta', 'Alta', LucideIcons.angry),
             ],
             selected: _severity,
             onSelected: (v) => setState(() => _severity = v),
@@ -322,8 +323,8 @@ class _IncomeSheetState extends ConsumerState<_IncomeSheet> {
         const StepTitle(number: 3, title: '¿Ya te pagaron?'),
         OptionTiles<bool>(
           options: const [
-            (true, 'Sí, cobrado', Icons.check_circle_rounded),
-            (false, 'Me deben', Icons.schedule_rounded),
+            (true, 'Sí, cobrado', LucideIcons.circleCheck),
+            (false, 'Me deben', LucideIcons.clock),
           ],
           selected: _collected,
           onSelected: (v) => setState(() => _collected = v),

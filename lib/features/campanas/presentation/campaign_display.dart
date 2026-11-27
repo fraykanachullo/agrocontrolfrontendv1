@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass.dart';
 import '../domain/entities/campana.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Presentación compartida de una campaña: emoji del cultivo y etapa visible.
 
@@ -22,10 +23,10 @@ String cropEmoji(String cultivo) {
 /// Etapa visible de la campaña según sus hitos: siembra (cuaderno),
 /// primera cosecha y cierre.
 enum CampaignStage {
-  inicio('Preparación', Icons.flag_outlined),
-  crecimiento('Crecimiento', Icons.eco_outlined),
-  cosecha('Cosecha', Icons.agriculture_outlined),
-  cierre('Cierre', Icons.task_alt_rounded);
+  inicio('Preparación', LucideIcons.flag),
+  crecimiento('Crecimiento', LucideIcons.leaf),
+  cosecha('Cosecha', LucideIcons.tractor),
+  cierre('Cierre', LucideIcons.circleCheckBig);
 
   final String label;
   final IconData icon;
@@ -57,7 +58,7 @@ class ClosedCampaignNotice extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.lock_outline_rounded, color: AppColors.textMuted),
+            child: Icon(LucideIcons.lock, color: AppColors.textMuted),
           ),
           const SizedBox(width: 12),
           Expanded(

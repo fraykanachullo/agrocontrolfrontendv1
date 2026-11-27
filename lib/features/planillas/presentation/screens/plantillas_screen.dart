@@ -9,6 +9,7 @@ import '../../../../core/widgets/glass.dart';
 import '../../../campanas/presentation/campaign_display.dart';
 import '../../data/datasources/plantilla_local_datasource.dart';
 import '../../domain/entities/plantilla_cultivo.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Plantillas guardadas, de la A a la Z.
 final plantillasProvider = FutureProvider<List<PlantillaCultivo>>((ref) => PlantillaLocalDatasource().listar());
@@ -47,7 +48,7 @@ class PlantillasScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Text('Plantillas de cultivo', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ],
@@ -85,7 +86,7 @@ class PlantillasScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.add_circle_outline_rounded, color: AppColors.accent),
+                    Icon(LucideIcons.circlePlus, color: AppColors.accent),
                   ],
                 ),
               ),
@@ -97,7 +98,7 @@ class PlantillasScreen extends ConsumerWidget {
           minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: AgroActionButton(
             label: 'Nueva plantilla',
-            icon: Icons.add_rounded,
+            icon: LucideIcons.plus,
             primary: true,
             height: 56,
             onPressed: () => showRecordSheet(context, _PlantillaSheet(plantilla: PlantillaCultivo.basica(''))),
@@ -145,7 +146,7 @@ class _PlantillaCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.edit_outlined, size: 20, color: AppColors.textSubtle),
+              Icon(LucideIcons.pencil, size: 20, color: AppColors.textSubtle),
             ],
           ),
           const SizedBox(height: 10),
@@ -290,7 +291,7 @@ class _PlantillaSheetState extends ConsumerState<_PlantillaSheet> {
           controller: _cultivoCtrl,
           enabled: !_existe && widget.plantilla.cultivo.isEmpty,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Ej. Cebolla', prefixIcon: Icon(Icons.eco_outlined)),
+          decoration: const InputDecoration(hintText: 'Ej. Cebolla', prefixIcon: Icon(LucideIcons.leaf)),
         ),
         const SizedBox(height: 22),
         StepTitle(
@@ -298,7 +299,7 @@ class _PlantillaSheetState extends ConsumerState<_PlantillaSheet> {
           title: 'Calidades (columnas)',
           action: TextButton.icon(
             onPressed: () => setState(() => _calidades.add(_CalidadEdit('', ''))),
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(LucideIcons.plus, size: 18),
             label: const Text('Agregar'),
           ),
         ),
@@ -329,12 +330,12 @@ class _PlantillaSheetState extends ConsumerState<_PlantillaSheet> {
                 IconButton(
                   tooltip: 'Subir',
                   onPressed: i == 0 ? null : () => _mover(i, -1),
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                  icon: const Icon(LucideIcons.arrowUp, size: 18),
                 ),
                 IconButton(
                   tooltip: 'Quitar',
                   onPressed: _calidades.length == 1 ? null : () => setState(() => _calidades.removeAt(i).dispose()),
-                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.error),
+                  icon: Icon(LucideIcons.x, size: 18, color: AppColors.error),
                 ),
               ],
             ),
@@ -347,9 +348,9 @@ class _PlantillaSheetState extends ConsumerState<_PlantillaSheet> {
           child: Row(
             children: [
               Expanded(child: Text('Filas del camión', style: text.titleSmall)),
-              IconButton(onPressed: _filas > 1 ? () => setState(() => _filas--) : null, icon: const Icon(Icons.remove_rounded)),
+              IconButton(onPressed: _filas > 1 ? () => setState(() => _filas--) : null, icon: const Icon(LucideIcons.minus)),
               SizedBox(width: 40, child: Text('$_filas', textAlign: TextAlign.center, style: AppTheme.display(fontSize: 20, color: AppColors.text))),
-              IconButton(onPressed: _filas < 60 ? () => setState(() => _filas++) : null, icon: const Icon(Icons.add_rounded)),
+              IconButton(onPressed: _filas < 60 ? () => setState(() => _filas++) : null, icon: const Icon(LucideIcons.plus)),
             ],
           ),
         ),
@@ -373,7 +374,7 @@ class _PlantillaSheetState extends ConsumerState<_PlantillaSheet> {
           controller: _pesoCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          decoration: const InputDecoration(hintText: 'Ej. 22', suffixText: 'kg', prefixIcon: Icon(Icons.scale_outlined)),
+          decoration: const InputDecoration(hintText: 'Ej. 22', suffixText: 'kg', prefixIcon: Icon(LucideIcons.scale)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 6, left: 4),
@@ -383,7 +384,7 @@ class _PlantillaSheetState extends ConsumerState<_PlantillaSheet> {
           const SizedBox(height: 18),
           TextButton.icon(
             onPressed: _eliminar,
-            icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+            icon: Icon(LucideIcons.trash2, color: AppColors.error),
             label: Text('Eliminar plantilla', style: TextStyle(color: AppColors.error)),
           ),
         ],

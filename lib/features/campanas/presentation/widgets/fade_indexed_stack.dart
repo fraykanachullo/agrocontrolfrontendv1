@@ -28,7 +28,13 @@ class _FadeIndexedStackState extends State<FadeIndexedStack> with SingleTickerPr
   @override
   void didUpdateWidget(FadeIndexedStack oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.index != widget.index) _controller.forward(from: 0);
+    if (oldWidget.index == widget.index) return;
+    // Si el teléfono pide reducir animaciones, la pestaña aparece de golpe.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
   }
 
   @override

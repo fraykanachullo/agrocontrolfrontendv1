@@ -11,21 +11,22 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../data/datasources/evidencia_local_datasource.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const laborCategory = 'Mano de obra';
 
 /// Catálogo de categorías de gasto (RF-CUA-02): (clave guardada, nombre, icono).
 const expenseCategories = <(String, String, IconData)>[
-  (laborCategory, 'Jornales', Icons.groups_rounded),
-  ('Fitosanitarios', 'Fumigación', Icons.pest_control_rounded),
-  ('Fertilizantes', 'Abonos', Icons.grass_rounded),
-  ('Riego', 'Riego / agua', Icons.water_drop_rounded),
-  ('Maquinaria', 'Maquinaria', Icons.agriculture_rounded),
-  ('Semilla / plantín', 'Semilla', Icons.spa_rounded),
-  ('Envases', 'Envases', Icons.inventory_2_rounded),
-  ('Alquiler de terreno', 'Alquiler', Icons.landscape_rounded),
-  ('Transporte de insumos', 'Transporte', Icons.local_shipping_rounded),
-  ('Otros', 'Otros', Icons.more_horiz_rounded),
+  (laborCategory, 'Jornales', LucideIcons.users),
+  ('Fitosanitarios', 'Fumigación', LucideIcons.bug),
+  ('Fertilizantes', 'Abonos', LucideIcons.flaskRound),
+  ('Riego', 'Riego / agua', LucideIcons.droplet),
+  ('Maquinaria', 'Maquinaria', LucideIcons.tractor),
+  ('Semilla / plantín', 'Semilla', LucideIcons.bean),
+  ('Envases', 'Envases', LucideIcons.package),
+  ('Alquiler de terreno', 'Alquiler', LucideIcons.mountain),
+  ('Transporte de insumos', 'Transporte', LucideIcons.truck),
+  ('Otros', 'Otros', LucideIcons.ellipsis),
 ];
 
 const _labores = ['Siembra', 'Deshierbe', 'Fumigación', 'Riego', 'Abonamiento', 'Cosecha', 'Amarre / estacado'];
@@ -33,10 +34,10 @@ const _extrasSugeridos = ['Pasaje', 'Agua', 'Gaseosas', 'Fruta', 'Refrigerio'];
 
 /// Etapas del cultivo (RF-CUA-02) para ver en qué etapa se va la plata.
 const expenseStages = <(String, String, IconData)>[
-  ('Preparación', 'Preparación', Icons.landscape_rounded),
-  ('Siembra', 'Siembra', Icons.spa_rounded),
-  ('Mantenimiento', 'Mantenimiento', Icons.eco_rounded),
-  ('Cosecha', 'Cosecha', Icons.shopping_basket_rounded),
+  ('Preparación', 'Preparación', LucideIcons.mountain),
+  ('Siembra', 'Siembra', LucideIcons.sprout),
+  ('Mantenimiento', 'Mantenimiento', LucideIcons.leaf),
+  ('Cosecha', 'Cosecha', LucideIcons.shoppingBasket),
 ];
 
 /// Etapa sugerida según la categoría (y la labor, en jornales).
@@ -51,9 +52,9 @@ String suggestedStage(String category, {String? labor}) => switch (category) {
 
 /// Formas de pago de un gasto: (índice, nombre, icono).
 const _formasPago = <(int, String, IconData)>[
-  (0, 'Efectivo', Icons.wallet_rounded),
-  (1, 'Yape / Plin', Icons.smartphone_rounded),
-  (2, 'Debo (fiado)', Icons.pending_actions_rounded),
+  (0, 'Efectivo', LucideIcons.wallet),
+  (1, 'Yape / Plin', LucideIcons.smartphone),
+  (2, 'Debo (fiado)', LucideIcons.clockAlert),
 ];
 
 Future<void> showExpenseSheet(
@@ -255,7 +256,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             title: 'Monto',
             action: TextButton.icon(
               onPressed: () => setState(_amountCtrl.clear),
-              icon: Icon(Icons.backspace_outlined, size: 16, color: AppColors.error),
+              icon: Icon(LucideIcons.delete, size: 16, color: AppColors.error),
               label: Text('Limpiar', style: TextStyle(color: AppColors.error)),
             ),
           ),
@@ -327,14 +328,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               ),
               const Divider(height: 28),
               _Stepper(
-                icon: Icons.groups_rounded,
+                icon: LucideIcons.users,
                 label: 'Trabajadores',
                 value: _workers,
                 onChanged: (v) => setState(() => _workers = v),
               ),
               const SizedBox(height: 12),
               _Stepper(
-                icon: Icons.calendar_view_day_rounded,
+                icon: LucideIcons.calendarDays,
                 label: 'Días',
                 value: _days,
                 onChanged: (v) => setState(() => _days = v),
@@ -437,12 +438,12 @@ class _Stepper extends StatelessWidget {
         Icon(icon, size: 19, color: AppColors.accent),
         const SizedBox(width: 8),
         Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall)),
-        button(Icons.remove_rounded, value > 1 ? () => onChanged(value - 1) : null),
+        button(LucideIcons.minus, value > 1 ? () => onChanged(value - 1) : null),
         SizedBox(
           width: 52,
           child: Text('$value', textAlign: TextAlign.center, style: AppTheme.display(fontSize: 24, color: AppColors.text)),
         ),
-        button(Icons.add_rounded, () => onChanged(value + 1)),
+        button(LucideIcons.plus, () => onChanged(value + 1)),
       ],
     );
   }
@@ -475,7 +476,7 @@ class _ExtraRow extends StatelessWidget {
         IconButton(
           tooltip: 'Quitar',
           onPressed: onRemove,
-          icon: Icon(Icons.close_rounded, color: AppColors.textSubtle),
+          icon: Icon(LucideIcons.x, color: AppColors.textSubtle),
         ),
       ],
     );
@@ -494,7 +495,7 @@ class _RepetirCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final categoria = gasto['categoria'] as String? ?? 'Gasto';
-    final (_, nombre, icon) = expenseCategories.firstWhere((c) => c.$1 == categoria, orElse: () => (categoria, categoria, Icons.replay_rounded));
+    final (_, nombre, icon) = expenseCategories.firstWhere((c) => c.$1 == categoria, orElse: () => (categoria, categoria, LucideIcons.rotateCcw));
     final fecha = DateTime.tryParse(gasto['fecha'] as String? ?? '');
     final detalle = [
       if (fecha != null) DateFormat('d MMM', 'es').format(fecha),
@@ -526,7 +527,7 @@ class _RepetirCard extends StatelessWidget {
           FilledButton.icon(
             onPressed: saving ? null : onRepetir,
             style: FilledButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: AppColors.onAccent),
-            icon: const Icon(Icons.replay_rounded, size: 18),
+            icon: const Icon(LucideIcons.rotateCcw, size: 18),
             label: const Text('Repetir'),
           ),
         ],

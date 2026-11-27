@@ -16,6 +16,7 @@ import '../../../cuaderno/data/datasources/evidencia_local_datasource.dart';
 import '../../domain/entities/planilla.dart';
 import '../../domain/entities/plantilla_cultivo.dart';
 import 'compartir_hoja_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _mercadosSugeridos = ['Lima', 'Arequipa', 'Santa Anita', 'Río Seco'];
 
@@ -268,7 +269,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+              leading: Icon(LucideIcons.trash2, color: AppColors.error),
               title: Text('Eliminar fila ${f + 1}', style: TextStyle(color: AppColors.error)),
               subtitle: Text('${_totalFila(f)} bultos'),
               onTap: () => Navigator.of(ctx).pop(true),
@@ -312,25 +313,25 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
               subtitle: Text('${_totalCol(c)} en esta columna'),
             ),
             ListTile(
-              leading: const Icon(Icons.edit_outlined),
+              leading: const Icon(LucideIcons.pencil),
               title: const Text('Cambiar símbolo o nombre'),
               onTap: () => Navigator.of(ctx).pop('editar'),
             ),
             if (c > 0)
               ListTile(
-                leading: const Icon(Icons.arrow_back_rounded),
+                leading: const Icon(LucideIcons.arrowLeft),
                 title: const Text('Mover a la izquierda'),
                 onTap: () => Navigator.of(ctx).pop('izquierda'),
               ),
             if (c < _calidades.length - 1)
               ListTile(
-                leading: const Icon(Icons.arrow_forward_rounded),
+                leading: const Icon(LucideIcons.arrowRight),
                 title: const Text('Mover a la derecha'),
                 onTap: () => Navigator.of(ctx).pop('derecha'),
               ),
             if (_calidades.length > 1)
               ListTile(
-                leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                leading: Icon(LucideIcons.trash2, color: AppColors.error),
                 title: Text('Quitar columna', style: TextStyle(color: AppColors.error)),
                 subtitle: _totalCol(c) > 0 ? Text('Se borran sus ${_totalCol(c)} anotadas') : null,
                 onTap: () => Navigator.of(ctx).pop('quitar'),
@@ -699,7 +700,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             children: [
-              GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+              GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -712,7 +713,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
                   ],
                 ),
               ),
-              GlassCircleButton(icon: Icons.fullscreen_rounded, tooltip: 'Pantalla completa', onPressed: _alternarPantallaCompleta),
+              GlassCircleButton(icon: LucideIcons.maximize, tooltip: 'Pantalla completa', onPressed: _alternarPantallaCompleta),
             ],
           ),
         ),
@@ -752,7 +753,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
             children: [
               Expanded(
                 child: _Dato(
-                  icon: Icons.storefront_outlined,
+                  icon: LucideIcons.store,
                   label: 'Destino',
                   value: _destino,
                   onTap: _liquidada ? null : () => _editarDato('Mercado de destino', _destino, (v) => _destino = v, sugerencias: _mercadosSugeridos),
@@ -761,7 +762,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
               const SizedBox(width: 8),
               Expanded(
                 child: _Dato(
-                  icon: Icons.handshake_outlined,
+                  icon: LucideIcons.handshake,
                   label: 'Comisionista',
                   value: _comisionista,
                   onTap: _liquidada ? null : () => _editarDato('Comisionista', _comisionista, (v) => _comisionista = v),
@@ -774,7 +775,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
             children: [
               Expanded(
                 child: _Dato(
-                  icon: Icons.badge_outlined,
+                  icon: LucideIcons.idCard,
                   label: 'Chofer',
                   value: _chofer,
                   onTap: _liquidada ? null : () => _editarDato('Chofer', _chofer, (v) => _chofer = v),
@@ -783,7 +784,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
               const SizedBox(width: 8),
               Expanded(
                 child: _Dato(
-                  icon: Icons.pin_outlined,
+                  icon: LucideIcons.rectangleEllipsis,
                   label: 'Placa',
                   value: _placa.toUpperCase(),
                   onTap: _liquidada ? null : () => _editarDato('Placa del camión', _placa, (v) => _placa = v),
@@ -792,12 +793,12 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
             ],
           ),
           const SizedBox(height: 8),
-          _Dato(icon: Icons.sticky_note_2_outlined, label: 'Notas', value: _notas, onTap: _liquidada ? null : _editarNotas),
+          _Dato(icon: LucideIcons.stickyNote, label: 'Notas', value: _notas, onTap: _liquidada ? null : _editarNotas),
           if (_copiadoDe != null) ...[
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.content_copy_rounded, size: 14, color: AppColors.textSubtle),
+                Icon(LucideIcons.copy, size: 14, color: AppColors.textSubtle),
                 const SizedBox(width: 6),
                 Expanded(child: Text('Datos del camión copiados de la $_copiadoDe', style: text.labelSmall)),
                 TextButton(onPressed: _borrarCopiados, child: const Text('Borrar')),
@@ -813,12 +814,12 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
   Widget _estadoGuardado() {
     final text = Theme.of(context).textTheme.labelSmall;
     final (icono, mensaje, color) = _liquidada
-        ? (Icons.lock_outline_rounded, 'Liquidada · solo lectura', AppColors.textSubtle)
+        ? (LucideIcons.lock, 'Liquidada · solo lectura', AppColors.textSubtle)
         : _dirty
-            ? (Icons.sync_rounded, 'Guardando…', AppColors.textSubtle)
+            ? (LucideIcons.refreshCw, 'Guardando…', AppColors.textSubtle)
             : _guardadoEn != null || _guardada != null
-                ? (Icons.check_circle_rounded, 'Guardado en el teléfono', AppColors.accent)
-                : (Icons.edit_note_rounded, 'Se guarda sola mientras anotas', AppColors.textSubtle);
+                ? (LucideIcons.circleCheck, 'Guardado en el teléfono', AppColors.accent)
+                : (LucideIcons.notebookPen, 'Se guarda sola mientras anotas', AppColors.textSubtle);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -865,10 +866,10 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
                     ),
                     const SizedBox(width: 6),
                     if (!_liquidada) ...[
-                      IconButton(onPressed: _historial.isEmpty ? null : _deshacer, icon: const Icon(Icons.undo_rounded), tooltip: 'Deshacer'),
-                      IconButton(onPressed: _agregarFila, icon: const Icon(Icons.add_rounded), tooltip: 'Agregar fila'),
+                      IconButton(onPressed: _historial.isEmpty ? null : _deshacer, icon: const Icon(LucideIcons.undo2), tooltip: 'Deshacer'),
+                      IconButton(onPressed: _agregarFila, icon: const Icon(LucideIcons.plus), tooltip: 'Agregar fila'),
                     ],
-                    IconButton(onPressed: _alternarPantallaCompleta, icon: const Icon(Icons.fullscreen_exit_rounded), tooltip: 'Salir de pantalla completa'),
+                    IconButton(onPressed: _alternarPantallaCompleta, icon: const Icon(LucideIcons.minimize), tooltip: 'Salir de pantalla completa'),
                   ],
                 ),
               ),
@@ -938,7 +939,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
       decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
-          Icon(Icons.task_alt_rounded, color: AppColors.accent),
+          Icon(LucideIcons.circleCheckBig, color: AppColors.accent),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -959,15 +960,15 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
         Row(
           children: [
             Expanded(
-              child: _BotonBarra(icon: Icons.add_rounded, label: 'Fila', onTap: _agregarFila),
+              child: _BotonBarra(icon: LucideIcons.plus, label: 'Fila', onTap: _agregarFila),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _BotonBarra(icon: Icons.view_column_outlined, label: 'Calidad', onTap: _agregarCalidad),
+              child: _BotonBarra(icon: LucideIcons.columns3, label: 'Calidad', onTap: _agregarCalidad),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _BotonBarra(icon: Icons.undo_rounded, label: 'Deshacer', onTap: _historial.isEmpty ? null : _deshacer),
+              child: _BotonBarra(icon: LucideIcons.undo2, label: 'Deshacer', onTap: _historial.isEmpty ? null : _deshacer),
             ),
           ],
         ),
@@ -1142,14 +1143,14 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
                   ],
                 ),
                 const Spacer(),
-                GlassCircleButton(icon: Icons.share_rounded, tooltip: 'Compartir hoja', size: 50, onPressed: _abrirCompartir),
+                GlassCircleButton(icon: LucideIcons.share2, tooltip: 'Compartir hoja', size: 50, onPressed: _abrirCompartir),
               ],
             ),
             if (!_enviada) ...[
               const SizedBox(height: 10),
               AgroActionButton(
                 label: _saving ? 'Enviando…' : 'Revisar y enviar despacho',
-                icon: Icons.task_alt_rounded,
+                icon: LucideIcons.circleCheckBig,
                 primary: true,
                 height: 54,
                 onPressed: _saving ? () {} : _cerrarYEnviar,
@@ -1212,7 +1213,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
                 numero(1),
                 numero(2),
                 numero(3),
-                tecla(Icon(Icons.backspace_outlined, color: AppColors.textMuted), _borrarDigito),
+                tecla(Icon(LucideIcons.delete, color: AppColors.textMuted), _borrarDigito),
               ],
             ),
             Row(
@@ -1250,7 +1251,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
                         style: text.labelLarge?.copyWith(color: AppColors.onAccent, fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_rounded, color: AppColors.onAccent, size: 18),
+                      Icon(LucideIcons.arrowRight, color: AppColors.onAccent, size: 18),
                     ],
                   ),
                   _siguiente,
@@ -1474,7 +1475,7 @@ class _ResumenEnvio extends StatelessWidget {
             valor.isEmpty ? (obligatorio ? 'Falta: toca para agregar' : 'Opcional') : valor,
             style: text.titleSmall?.copyWith(color: valor.isEmpty ? (obligatorio ? AppColors.warning : AppColors.textSubtle) : AppColors.text),
           ),
-          trailing: const Icon(Icons.edit_outlined, size: 18),
+          trailing: const Icon(LucideIcons.pencil, size: 18),
           onTap: () => Navigator.of(context).pop(clave),
         );
 
@@ -1515,23 +1516,23 @@ class _ResumenEnvio extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            dato('destino', Icons.storefront_outlined, 'Destino', destino, obligatorio: true),
-            dato('chofer', Icons.badge_outlined, 'Chofer', chofer),
-            dato('placa', Icons.pin_outlined, 'Placa', placa),
-            dato('comisionista', Icons.handshake_outlined, 'Comisionista', comisionista),
+            dato('destino', LucideIcons.store, 'Destino', destino, obligatorio: true),
+            dato('chofer', LucideIcons.idCard, 'Chofer', chofer),
+            dato('placa', LucideIcons.rectangleEllipsis, 'Placa', placa),
+            dato('comisionista', LucideIcons.handshake, 'Comisionista', comisionista),
             const SizedBox(height: 6),
             Text('Se creará el despacho "por liquidar". Podrás corregir la hoja hasta que llegue la liquidación.', style: text.bodySmall),
             const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: AgroActionButton(label: 'Revisar hoja', icon: Icons.grid_on_rounded, onPressed: () => Navigator.of(context).pop('revisar')),
+                  child: AgroActionButton(label: 'Revisar hoja', icon: LucideIcons.grid3x3, onPressed: () => Navigator.of(context).pop('revisar')),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: AgroActionButton(
                     label: 'Enviar',
-                    icon: Icons.local_shipping_rounded,
+                    icon: LucideIcons.truck,
                     primary: true,
                     onPressed: () => Navigator.of(context).pop(destino.isEmpty ? 'destino' : 'enviar'),
                   ),
@@ -1563,7 +1564,7 @@ class _EnvioListo extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.task_alt_rounded, size: 48, color: AppColors.accent),
+            Icon(LucideIcons.circleCheckBig, size: 48, color: AppColors.accent),
             const SizedBox(height: 8),
             Text('Despacho registrado', style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
@@ -1575,7 +1576,7 @@ class _EnvioListo extends StatelessWidget {
             const SizedBox(height: 16),
             AgroActionButton(
               label: 'Compartir hoja (imagen o PDF)',
-              icon: Icons.share_rounded,
+              icon: LucideIcons.share2,
               primary: true,
               onPressed: () => Navigator.of(context).pop(true),
             ),

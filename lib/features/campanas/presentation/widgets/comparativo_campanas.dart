@@ -8,6 +8,7 @@ import '../../../../core/widgets/glass.dart';
 import '../../domain/entities/campana.dart';
 import '../../../resumen/presentation/widgets/tendencia_campana.dart';
 import '../campaign_display.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Comparativo entre campañas (Diseño v2 §3): por cultivo o por año, con la
 /// utilidad por hectárea para comparar áreas distintas.
@@ -284,10 +285,10 @@ class _FilaGanancia extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(child: Text(campana.nombre, style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (mejor) ...[
-              Icon(Icons.emoji_events_rounded, size: 16, color: AppColors.warning),
+              Icon(LucideIcons.trophy, size: 16, color: AppColors.warning),
               const SizedBox(width: 4),
             ],
-            Icon(gana ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 14, color: color),
+            Icon(gana ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 14, color: color),
             Text(
               '${gana ? '+' : '-'}${formatSoles(u.abs())}',
               style: AppTheme.display(fontSize: 15, color: AppColors.text),

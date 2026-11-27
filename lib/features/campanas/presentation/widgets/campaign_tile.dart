@@ -7,6 +7,7 @@ import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../domain/entities/campana.dart';
 import '../campaign_display.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Tarjeta de campaña para listados: cultivo, etapa, área, días y su resultado
 /// (utilidad si ya hay ventas, inversión si todavía no).
@@ -64,11 +65,11 @@ class CampaignTile extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Icon(Icons.straighten_rounded, size: 16, color: AppColors.textSubtle),
+                Icon(LucideIcons.ruler, size: 16, color: AppColors.textSubtle),
                 const SizedBox(width: 5),
                 Text(campana.extensionDisplay, style: text.bodySmall),
                 const Spacer(),
-                Icon(campana.isClosed ? Icons.event_available_rounded : Icons.calendar_month_rounded, size: 16, color: AppColors.accent),
+                Icon(campana.isClosed ? LucideIcons.calendarCheck : LucideIcons.calendarDays, size: 16, color: AppColors.accent),
                 const SizedBox(width: 5),
                 Text(
                   campana.isClosed
@@ -136,7 +137,7 @@ class CampaignTile extends StatelessWidget {
                         : null,
                   ),
                   child: Icon(
-                    campana.isActive ? Icons.arrow_forward_rounded : Icons.receipt_long_rounded,
+                    campana.isActive ? LucideIcons.arrowRight : LucideIcons.receiptText,
                     color: campana.isActive ? AppColors.onAccent : AppColors.accent,
                   ),
                 ),
@@ -169,7 +170,7 @@ class _StagePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(stage == CampaignStage.cierre ? Icons.lock_outline_rounded : stage.icon, size: 13, color: color),
+          Icon(stage == CampaignStage.cierre ? LucideIcons.lock : stage.icon, size: 13, color: color),
           const SizedBox(width: 4),
           Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
         ],

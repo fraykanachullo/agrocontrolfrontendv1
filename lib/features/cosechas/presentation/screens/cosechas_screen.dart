@@ -14,6 +14,7 @@ import '../../../planillas/presentation/screens/planillas_screen.dart';
 import '../../domain/entities/cosecha.dart';
 import '../widgets/sale_sheets.dart';
 import 'despacho_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Cosechas y ventas (M4): despachos por liquidar, liquidados y ventas en campo.
 class CosechasScreen extends ConsumerStatefulWidget {
@@ -73,13 +74,13 @@ class _CosechasScreenState extends ConsumerState<CosechasScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.visibility_outlined),
+              leading: const Icon(LucideIcons.eye),
               title: const Text('Ver detalle'),
               onTap: () => Navigator.of(ctx).pop('ver'),
             ),
             if (c.isLiquidado)
               ListTile(
-                leading: const Icon(Icons.edit_outlined),
+                leading: const Icon(LucideIcons.pencil),
                 title: Text(c.enCampo ? 'Corregir venta' : 'Corregir liquidación'),
                 subtitle: const Text('Si te equivocaste en precios o cantidades'),
                 onTap: () => Navigator.of(ctx).pop('corregir'),
@@ -115,7 +116,7 @@ class _CosechasScreenState extends ConsumerState<CosechasScreen> {
         else
           AgroActionButton(
             label: 'Nueva venta o despacho',
-            icon: Icons.add_circle_rounded,
+            icon: LucideIcons.circlePlus,
             primary: true,
             height: 56,
             onPressed: _nuevaVenta,
@@ -141,7 +142,7 @@ class _CosechasScreenState extends ConsumerState<CosechasScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(12)),
-                child: Icon(Icons.grid_on_rounded, color: AppColors.accent, size: 22),
+                child: Icon(LucideIcons.grid3x3, color: AppColors.accent, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -156,7 +157,7 @@ class _CosechasScreenState extends ConsumerState<CosechasScreen> {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+              Icon(LucideIcons.chevronRight, color: AppColors.textSubtle),
             ],
           ),
         ),
@@ -190,7 +191,7 @@ class _CosechasScreenState extends ConsumerState<CosechasScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                Icon(_showPending ? Icons.local_shipping_outlined : Icons.task_alt_rounded, color: AppColors.textSubtle, size: 32),
+                Icon(_showPending ? LucideIcons.truck : LucideIcons.circleCheckBig, color: AppColors.textSubtle, size: 32),
                 const SizedBox(height: 8),
                 Text(
                   _showPending ? 'No hay despachos por liquidar' : 'Aún no hay ventas liquidadas',
@@ -332,7 +333,7 @@ class _ShipmentCard extends ConsumerWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(14)),
-            child: Icon(enCampo ? Icons.scale_rounded : Icons.local_shipping_rounded, color: color),
+            child: Icon(enCampo ? LucideIcons.scale : LucideIcons.truck, color: color),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -385,7 +386,7 @@ class _ShipmentCard extends ConsumerWidget {
               ),
             )
           else
-            Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+            Icon(LucideIcons.chevronRight, color: AppColors.textSubtle),
         ],
       ),
     );

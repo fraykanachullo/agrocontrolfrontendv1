@@ -16,6 +16,7 @@ import '../../domain/entities/cosecha.dart';
 import '../liquidacion_model.dart';
 import '../widgets/sale_sheets.dart';
 import 'liquidacion_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Detalle de un despacho o venta (RF-COS-13): datos, trazabilidad, carga
 /// por calidad, evidencias y, si ya se liquidó, el resumen de la liquidación.
@@ -59,12 +60,12 @@ class DespachoScreen extends ConsumerWidget {
     final siguiente = switch (etapa) {
       EtapaDespacho.anotado => AgroActionButton(
           label: 'Salió el camión',
-          icon: Icons.local_shipping_rounded,
+          icon: LucideIcons.truck,
           onPressed: () => _marcar(context, ref, c, EtapaDespacho.enTransito, 'Despacho en camino'),
         ),
       EtapaDespacho.enTransito => AgroActionButton(
           label: 'Llegó al mercado',
-          icon: Icons.storefront_rounded,
+          icon: LucideIcons.store,
           onPressed: () => _marcar(context, ref, c, EtapaDespacho.recibido, 'Carga recibida en el mercado'),
         ),
       _ => null,
@@ -72,14 +73,14 @@ class DespachoScreen extends ConsumerWidget {
     final principal = etapa == EtapaDespacho.liquidado
         ? AgroActionButton(
             label: 'Ya cobré ${formatSoles(c.montoNetoFinal ?? 0)}',
-            icon: Icons.payments_rounded,
+            icon: LucideIcons.banknote,
             primary: true,
             height: 56,
             onPressed: () => _marcar(context, ref, c, EtapaDespacho.cobrado, 'Despacho cobrado'),
           )
         : AgroActionButton(
             label: 'Registrar liquidación',
-            icon: Icons.rate_review_rounded,
+            icon: LucideIcons.messageSquareText,
             primary: true,
             height: 56,
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LiquidacionScreen(cosecha: c))),
@@ -118,7 +119,7 @@ class DespachoScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -128,13 +129,13 @@ class DespachoScreen extends ConsumerWidget {
                   ),
                   if (c.isLiquidado) ...[
                     GlassCircleButton(
-                      icon: Icons.edit_outlined,
+                      icon: LucideIcons.pencil,
                       tooltip: view.enCampo ? 'Corregir venta' : 'Corregir liquidación',
                       onPressed: () => corregirVenta(context, c),
                     ),
                     const SizedBox(width: 10),
                   ],
-                  Icon(c.isSynced ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined,
+                  Icon(c.isSynced ? LucideIcons.cloudCheck : LucideIcons.cloudUpload,
                       size: 20, color: c.isSynced ? AppColors.accent : AppColors.warning),
                 ],
               ),
@@ -246,7 +247,7 @@ class _DespachoView {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        Icon(Icons.storefront_outlined, size: 15, color: AppColors.accent),
+                        Icon(LucideIcons.store, size: 15, color: AppColors.accent),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(enCampo ? 'Venta en campo' : c.mercadoDestino,
@@ -261,7 +262,7 @@ class _DespachoView {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(16)),
-                child: Icon(enCampo ? Icons.scale_rounded : Icons.local_shipping_rounded, color: AppColors.accent, size: 26),
+                child: Icon(enCampo ? LucideIcons.scale : LucideIcons.truck, color: AppColors.accent, size: 26),
               ),
             ],
           ),
@@ -274,11 +275,11 @@ class _DespachoView {
             ),
             child: Row(
               children: [
-                dato(Icons.person_outline_rounded, enCampo ? 'Comprador' : 'Chofer', partes.first),
+                dato(LucideIcons.user, enCampo ? 'Comprador' : 'Chofer', partes.first),
                 const SizedBox(width: 8),
                 enCampo
-                    ? dato(Icons.inventory_2_outlined, 'Carga', '$anotado ${envase}s')
-                    : dato(Icons.pin_outlined, 'Placa', placa.toUpperCase()),
+                    ? dato(LucideIcons.package, 'Carga', '$anotado ${envase}s')
+                    : dato(LucideIcons.rectangleEllipsis, 'Placa', placa.toUpperCase()),
               ],
             ),
           ),
@@ -358,7 +359,7 @@ class _DespachoView {
         children: [
           Row(
             children: [
-              Icon(Icons.timeline_rounded, size: 20, color: AppColors.accent),
+              Icon(LucideIcons.activity, size: 20, color: AppColors.accent),
               const SizedBox(width: 8),
               Expanded(child: Text('Trazabilidad', style: text.titleSmall)),
               Text('Paso ${(hechos + (hechos < pasos.length ? 1 : 0)).clamp(1, pasos.length)} de ${pasos.length}', style: text.labelSmall),
@@ -382,7 +383,7 @@ class _DespachoView {
         children: [
           Row(
             children: [
-              Icon(Icons.assignment_outlined, size: 20, color: AppColors.accent),
+              Icon(LucideIcons.clipboardList, size: 20, color: AppColors.accent),
               const SizedBox(width: 8),
               Expanded(child: Text(c.detalles.isEmpty ? 'Carga' : 'Carga y calidades', style: text.titleSmall)),
               if (hoja != null) Text('${(hoja!.payload['filas'] as List?)?.length ?? 0} filas', style: text.labelSmall),
@@ -454,7 +455,7 @@ class _DespachoView {
                 numeroHoja: (hoja!.payload['numero_hoja'] as int?) ?? 0,
                 planilla: hoja,
               ),
-              icon: const Icon(Icons.grid_on_rounded, size: 18),
+              icon: const Icon(LucideIcons.grid3x3, size: 18),
               label: const Text('Ver hoja de anotación completa'),
             ),
           ],
@@ -474,7 +475,7 @@ class _DespachoView {
             width: 44,
             height: 44,
             decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(14)),
-            child: Icon(Icons.handshake_outlined, color: AppColors.accent),
+            child: Icon(LucideIcons.handshake, color: AppColors.accent),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -629,7 +630,7 @@ class _FotoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.photo_library_outlined, size: 20, color: AppColors.accent),
+              Icon(LucideIcons.images, size: 20, color: AppColors.accent),
               const SizedBox(width: 8),
               Text(titulo, style: text.titleSmall),
             ],
@@ -701,10 +702,10 @@ class _PasoTile extends StatelessWidget {
                     boxShadow: actual ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 12)] : null,
                   ),
                   child: hecho
-                      ? Icon(Icons.check_rounded, size: 16, color: AppColors.onAccent)
+                      ? Icon(LucideIcons.check, size: 16, color: AppColors.onAccent)
                       : actual
                           ? Center(child: Container(width: 11, height: 11, decoration: BoxDecoration(color: color, shape: BoxShape.circle)))
-                          : Icon(Icons.more_horiz_rounded, size: 15, color: AppColors.textSubtle),
+                          : Icon(LucideIcons.ellipsis, size: 15, color: AppColors.textSubtle),
                 ),
                 if (!ultimo)
                   Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: hecho ? color : AppColors.outlineVariant)),
@@ -760,12 +761,12 @@ class ShipmentStatusPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final demorado = cosecha.demorado(ref.watch(diasAvisoDespachoProvider));
     final (label, icon, color) = switch (cosecha.etapa) {
-      _ when demorado => ('Demorado', Icons.warning_amber_rounded, AppColors.error),
-      EtapaDespacho.anotado => ('Anotado', Icons.edit_note_rounded, AppColors.textMuted),
-      EtapaDespacho.enTransito => ('En camino', Icons.local_shipping_rounded, AppColors.info),
-      EtapaDespacho.recibido => ('En el mercado', Icons.storefront_rounded, AppColors.info),
-      EtapaDespacho.liquidado => ('Por cobrar', Icons.schedule_rounded, AppColors.warning),
-      EtapaDespacho.cobrado => ('Cobrado', Icons.task_alt_rounded, AppColors.positive),
+      _ when demorado => ('Demorado', LucideIcons.triangleAlert, AppColors.error),
+      EtapaDespacho.anotado => ('Anotado', LucideIcons.notebookPen, AppColors.textMuted),
+      EtapaDespacho.enTransito => ('En camino', LucideIcons.truck, AppColors.info),
+      EtapaDespacho.recibido => ('En el mercado', LucideIcons.store, AppColors.info),
+      EtapaDespacho.liquidado => ('Por cobrar', LucideIcons.clock, AppColors.warning),
+      EtapaDespacho.cobrado => ('Cobrado', LucideIcons.circleCheckBig, AppColors.positive),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

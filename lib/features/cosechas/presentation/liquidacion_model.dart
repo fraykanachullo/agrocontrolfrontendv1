@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../domain/entities/cosecha.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Clave usada cuando el despacho no tiene detalle por calidad.
 const kTodaLaCarga = '*';
@@ -9,9 +10,9 @@ bool liquidadoConTotal(Cosecha c) => c.liquidacion['modo'] == 'total';
 
 /// Formas de cobro de una liquidación: (clave, nombre, icono).
 const formasCobro = <(String, String, IconData)>[
-  ('deposito', 'Depósito', Icons.account_balance_rounded),
-  ('efectivo', 'Efectivo', Icons.payments_rounded),
-  ('yape', 'Yape / Plin', Icons.smartphone_rounded),
+  ('deposito', 'Depósito', LucideIcons.landmark),
+  ('efectivo', 'Efectivo', LucideIcons.banknote),
+  ('yape', 'Yape / Plin', LucideIcons.smartphone),
 ];
 
 String nombreFormaCobro(String? clave) =>

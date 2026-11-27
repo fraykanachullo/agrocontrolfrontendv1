@@ -15,6 +15,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../domain/entities/plantilla_cultivo.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Lo que se imprime en la hoja de embarque compartida.
 class HojaEmbarque {
@@ -165,7 +166,7 @@ class _CompartirHojaScreenState extends State<CompartirHojaScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Text('Compartir hoja', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ],
@@ -189,11 +190,11 @@ class _CompartirHojaScreenState extends State<CompartirHojaScreen> {
                 ? const SizedBox(height: 52, child: Center(child: CircularProgressIndicator()))
                 : Row(
                     children: [
-                      boton(Icons.image_outlined, 'Imagen', 'imagen', primario: true),
+                      boton(LucideIcons.image, 'Imagen', 'imagen', primario: true),
                       const SizedBox(width: 8),
-                      boton(Icons.picture_as_pdf_outlined, 'PDF', 'pdf'),
+                      boton(LucideIcons.fileText, 'PDF', 'pdf'),
                       const SizedBox(width: 8),
-                      boton(Icons.notes_rounded, 'Texto', 'texto'),
+                      boton(LucideIcons.notepadText, 'Texto', 'texto'),
                     ],
                   ),
           ),

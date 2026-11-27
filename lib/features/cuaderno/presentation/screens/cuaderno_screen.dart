@@ -10,14 +10,15 @@ import '../../../../core/widgets/glass.dart';
 import '../widgets/editar_registro.dart';
 import '../widgets/expense_sheet.dart';
 import '../widgets/record_sheets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Tipos de registro del cuaderno: (tipo, nombre, icono, color).
 (String, IconData, Color) entryStyle(String tipo) => switch (tipo) {
-      'gasto' => ('Gasto', Icons.payments_outlined, AppColors.expense),
-      'ingreso' => ('Ingreso', Icons.savings_outlined, AppColors.positive),
-      'cosecha' => ('Cosecha', Icons.local_shipping_outlined, AppColors.warning),
-      'incidencia' => ('Incidencia', Icons.report_outlined, AppColors.error),
-      _ => ('Labor', Icons.agriculture_outlined, AppColors.info),
+      'gasto' => ('Gasto', LucideIcons.banknote, AppColors.expense),
+      'ingreso' => ('Ingreso', LucideIcons.piggyBank, AppColors.positive),
+      'cosecha' => ('Cosecha', LucideIcons.truck, AppColors.warning),
+      'incidencia' => ('Incidencia', LucideIcons.octagonAlert, AppColors.error),
+      _ => ('Labor', LucideIcons.tractor, AppColors.info),
     };
 
 /// Filtros por tipo de registro (cuaderno e historial).
@@ -124,7 +125,7 @@ class _CuadernoScreenState extends ConsumerState<CuadernoScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                Icon(Icons.menu_book_outlined, color: AppColors.textSubtle, size: 32),
+                Icon(LucideIcons.bookOpen, color: AppColors.textSubtle, size: 32),
                 const SizedBox(height: 8),
                 Text(
                   list.isEmpty ? 'Nada registrado este día' : 'Sin registros de este tipo',
@@ -182,7 +183,7 @@ class _DayNavigator extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       child: Row(
         children: [
-          GlassCircleButton(icon: Icons.chevron_left_rounded, tooltip: 'Día anterior', size: 44, onPressed: onPrev),
+          GlassCircleButton(icon: LucideIcons.chevronLeft, tooltip: 'Día anterior', size: 44, onPressed: onPrev),
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -194,7 +195,7 @@ class _DayNavigator extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.calendar_today_rounded, size: 15, color: AppColors.accent),
+                        Icon(LucideIcons.calendar, size: 15, color: AppColors.accent),
                         const SizedBox(width: 6),
                         Flexible(child: Text(label, style: text.titleSmall, overflow: TextOverflow.ellipsis)),
                       ],
@@ -223,7 +224,7 @@ class _DayNavigator extends StatelessWidget {
           Opacity(
             opacity: onNext == null ? 0.35 : 1,
             child: GlassCircleButton(
-              icon: Icons.chevron_right_rounded,
+              icon: LucideIcons.chevronRight,
               tooltip: 'Día siguiente',
               size: 44,
               onPressed: onNext ?? () {},
@@ -318,10 +319,10 @@ class _DaySummary extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _Stat(icon: Icons.trending_down_rounded, label: 'Gastos', value: gastos, color: AppColors.expense)),
+              Expanded(child: _Stat(icon: LucideIcons.trendingDown, label: 'Gastos', value: gastos, color: AppColors.expense)),
               Container(width: 1, height: 40, color: AppColors.outlineVariant),
               const SizedBox(width: 14),
-              Expanded(child: _Stat(icon: Icons.trending_up_rounded, label: 'Ingresos', value: ingresos, color: AppColors.positive)),
+              Expanded(child: _Stat(icon: LucideIcons.trendingUp, label: 'Ingresos', value: ingresos, color: AppColors.positive)),
             ],
           ),
           const SizedBox(height: 12),
@@ -330,7 +331,7 @@ class _DaySummary extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(14)),
             child: Row(
               children: [
-                Icon(Icons.checklist_rounded, size: 18, color: AppColors.info),
+                Icon(LucideIcons.listChecks, size: 18, color: AppColors.info),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -344,7 +345,7 @@ class _DaySummary extends StatelessWidget {
                 ),
                 if (incidencias > 0) ...[
                   const SizedBox(width: 8),
-                  Icon(Icons.report_outlined, size: 16, color: AppColors.error),
+                  Icon(LucideIcons.octagonAlert, size: 16, color: AppColors.error),
                   const SizedBox(width: 2),
                   Text('$incidencias', style: text.labelMedium?.copyWith(color: AppColors.error, fontWeight: FontWeight.w800)),
                 ],
@@ -547,7 +548,7 @@ class _AvisoPago extends StatelessWidget {
         : 'Debes este gasto. Toca si ya pagaste';
     return Row(
       children: [
-        Icon(teDeben ? Icons.warning_amber_rounded : Icons.pending_actions_rounded, size: 16, color: color),
+        Icon(teDeben ? LucideIcons.triangleAlert : LucideIcons.clockAlert, size: 16, color: color),
         const SizedBox(width: 6),
         Expanded(
           child: Text(texto, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),

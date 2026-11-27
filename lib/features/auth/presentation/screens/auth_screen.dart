@@ -8,6 +8,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../../splash/presentation/screens/splash_screen.dart' show AppEmblem;
 import '../widgets/auth_field.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Ingresar y registrarse (S02) en una sola pantalla con pestañas.
 class AuthScreen extends ConsumerStatefulWidget {
@@ -115,7 +116,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(14)),
-                      child: Icon(Icons.cloud_off_rounded, color: AppColors.accent),
+                      child: Icon(LucideIcons.cloudOff, color: AppColors.accent),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -149,7 +150,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         children: [
           AuthField(
             label: 'Correo electrónico',
-            icon: Icons.mail_outline_rounded,
+            icon: LucideIcons.mail,
             controller: _emailCtrl,
             hint: 'tu@correo.com',
             keyboard: TextInputType.emailAddress,
@@ -159,7 +160,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           const SizedBox(height: 14),
           AuthField(
             label: 'Contraseña',
-            icon: Icons.lock_outline_rounded,
+            icon: LucideIcons.lock,
             controller: _passwordCtrl,
             hint: 'Tu contraseña',
             obscure: _obscure,
@@ -178,7 +179,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           const SizedBox(height: 4),
           AgroActionButton(
             label: loading ? 'Ingresando…' : 'Ingresar a AgroControl',
-            icon: Icons.arrow_forward_rounded,
+            icon: LucideIcons.arrowRight,
             primary: true,
             height: 56,
             onPressed: loading ? () {} : _login,
@@ -197,7 +198,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         children: [
           AuthField(
             label: 'Nombre completo',
-            icon: Icons.badge_outlined,
+            icon: LucideIcons.idCard,
             controller: _nombreCtrl,
             hint: 'Ej. Teófilo Quispe',
             capitalization: TextCapitalization.words,
@@ -207,7 +208,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           const SizedBox(height: 14),
           AuthField(
             label: 'Correo electrónico',
-            icon: Icons.mail_outline_rounded,
+            icon: LucideIcons.mail,
             controller: _emailCtrl,
             hint: 'tu@correo.com',
             keyboard: TextInputType.emailAddress,
@@ -217,7 +218,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           const SizedBox(height: 14),
           AuthField(
             label: 'Contraseña',
-            icon: Icons.lock_outline_rounded,
+            icon: LucideIcons.lock,
             controller: _passwordCtrl,
             hint: 'Mínimo 8 caracteres',
             obscure: _obscure,
@@ -228,7 +229,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           const SizedBox(height: 14),
           AuthField(
             label: 'Repite la contraseña',
-            icon: Icons.lock_reset_rounded,
+            icon: LucideIcons.keyRound,
             controller: _confirmCtrl,
             hint: 'La misma contraseña',
             obscure: _obscure,
@@ -239,7 +240,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           const SizedBox(height: 20),
           AgroActionButton(
             label: loading ? 'Creando cuenta…' : 'Crear mi cuenta',
-            icon: Icons.how_to_reg_rounded,
+            icon: LucideIcons.userCheck,
             primary: true,
             height: 56,
             onPressed: loading ? () {} : _createAccount,
@@ -272,7 +273,7 @@ class _Brand extends StatelessWidget {
           ),
         ),
         GlassCircleButton(
-          icon: AppColors.palette.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          icon: AppColors.palette.isDark ? LucideIcons.sun : LucideIcons.moon,
           tooltip: AppColors.palette.isDark ? 'Modo claro' : 'Modo oscuro',
           onPressed: onToggleTheme,
         ),
@@ -327,8 +328,8 @@ class _Tabs extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(999)),
       child: Row(
         children: [
-          tab(false, Icons.login_rounded, 'Ingresar'),
-          tab(true, Icons.person_add_alt_rounded, 'Registrarse'),
+          tab(false, LucideIcons.logIn, 'Ingresar'),
+          tab(true, LucideIcons.userPlus, 'Registrarse'),
         ],
       ),
     );

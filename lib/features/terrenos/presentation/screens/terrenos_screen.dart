@@ -13,6 +13,7 @@ import '../../../campanas/domain/entities/campana.dart';
 import '../../../campanas/presentation/campaign_display.dart';
 import '../../domain/terreno.dart';
 import '../widgets/ubicacion_card.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Mis terrenos: cada terreno con su ubicación y el resultado de cada
 /// campaña que tuvo (comparativo por terreno, Diseño v2 §3).
@@ -38,7 +39,7 @@ class TerrenosScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Expanded(child: Text('Mis terrenos', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
                 ],
@@ -58,7 +59,7 @@ class TerrenosScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    Icon(Icons.landscape_outlined, color: AppColors.textSubtle, size: 32),
+                    Icon(LucideIcons.mountain, color: AppColors.textSubtle, size: 32),
                     const SizedBox(height: 8),
                     Text('Aún no tienes terrenos', style: text.bodyMedium),
                     Text('Se crean al iniciar una campaña o con el botón de abajo', style: text.bodySmall, textAlign: TextAlign.center),
@@ -82,7 +83,7 @@ class TerrenosScreen extends ConsumerWidget {
           minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: AgroActionButton(
             label: 'Nuevo terreno',
-            icon: Icons.add_location_alt_rounded,
+            icon: LucideIcons.mapPinPlus,
             primary: true,
             height: 56,
             onPressed: () => showRecordSheet(context, const _TerrenoSheet()),
@@ -124,7 +125,7 @@ class _TerrenoCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(14)),
-                child: Icon(t.esAlquilado ? Icons.handshake_rounded : Icons.home_rounded, color: AppColors.accent),
+                child: Icon(t.esAlquilado ? LucideIcons.handshake : LucideIcons.house, color: AppColors.accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -148,9 +149,9 @@ class _TerrenoCard extends StatelessWidget {
                 ),
               ),
               if (t.tieneUbicacion)
-                GlassCircleButton(icon: Icons.map_outlined, tooltip: 'Ver en el mapa', onPressed: () => abrirEnMapa(t.latitud!, t.longitud!)),
+                GlassCircleButton(icon: LucideIcons.map, tooltip: 'Ver en el mapa', onPressed: () => abrirEnMapa(t.latitud!, t.longitud!)),
               const SizedBox(width: 6),
-              GlassCircleButton(icon: Icons.edit_outlined, tooltip: 'Editar', onPressed: onEditar),
+              GlassCircleButton(icon: LucideIcons.pencil, tooltip: 'Editar', onPressed: onEditar),
             ],
           ),
           const SizedBox(height: 12),
@@ -319,14 +320,14 @@ class _TerrenoSheetState extends ConsumerState<_TerrenoSheet> {
         TextField(
           controller: _nombreCtrl,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Ej. La Pampa', prefixIcon: Icon(Icons.landscape_rounded)),
+          decoration: const InputDecoration(hintText: 'Ej. La Pampa', prefixIcon: Icon(LucideIcons.mountain)),
         ),
         const SizedBox(height: 22),
         const StepTitle(number: 2, title: '¿Es tuyo o alquilado?'),
         OptionTiles<String>(
           options: const [
-            ('propio', 'Propio', Icons.home_rounded),
-            ('alquilado', 'Alquilado', Icons.handshake_rounded),
+            ('propio', 'Propio', LucideIcons.house),
+            ('alquilado', 'Alquilado', LucideIcons.handshake),
           ],
           selected: _tenencia,
           onSelected: (v) => setState(() => _tenencia = v),
@@ -340,7 +341,7 @@ class _TerrenoSheetState extends ConsumerState<_TerrenoSheet> {
                 controller: _areaCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                decoration: const InputDecoration(hintText: 'Área', prefixIcon: Icon(Icons.square_foot_rounded)),
+                decoration: const InputDecoration(hintText: 'Área', prefixIcon: Icon(LucideIcons.landPlot)),
               ),
             ),
             const SizedBox(width: 8),
@@ -364,7 +365,7 @@ class _TerrenoSheetState extends ConsumerState<_TerrenoSheet> {
         TextField(
           controller: _referenciaCtrl,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Referencia. Ej. Sección D, junto al canal', prefixIcon: Icon(Icons.signpost_outlined)),
+          decoration: const InputDecoration(hintText: 'Referencia. Ej. Sección D, junto al canal', prefixIcon: Icon(LucideIcons.signpost)),
         ),
         const SizedBox(height: 22),
         const StepTitle(number: 5, title: 'Notas del suelo (opcional)'),

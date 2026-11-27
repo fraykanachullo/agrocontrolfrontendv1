@@ -4,6 +4,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../cosechas/domain/entities/cosecha.dart';
 import '../domain/entities/campana.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Cierre formal de campaña (RF-CAM-05).
 ///
@@ -32,7 +33,7 @@ Future<void> closeCampanaFlow(BuildContext context, WidgetRef ref, Campana campa
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: Icon(Icons.lock_clock_outlined, color: AppColors.warning),
+        icon: Icon(LucideIcons.lockKeyhole, color: AppColors.warning),
         title: const Text('Aún no se puede cerrar'),
         content: Text('Primero resuelve:\n${motivos.join('\n')}'),
         actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Entendido'))],

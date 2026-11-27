@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/glass.dart';
 import '../widgets/auth_field.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Recuperar contraseña en dos pasos: pedir el código al correo y
 /// escribirlo junto con la nueva contraseña. Necesita internet.
@@ -87,7 +88,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               Row(
                 children: [
                   GlassCircleButton(
-                    icon: Icons.arrow_back_rounded,
+                    icon: LucideIcons.arrowLeft,
                     tooltip: 'Volver',
                     onPressed: () => context.canPop() ? context.pop() : context.go('/login'),
                   ),
@@ -118,7 +119,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       const SizedBox(height: 18),
                       AuthField(
                         label: 'Correo electrónico',
-                        icon: Icons.mail_outline_rounded,
+                        icon: LucideIcons.mail,
                         controller: _emailCtrl,
                         hint: 'tu@correo.com',
                         keyboard: TextInputType.emailAddress,
@@ -130,7 +131,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         const SizedBox(height: 14),
                         AuthField(
                           label: 'Código del correo',
-                          icon: Icons.pin_outlined,
+                          icon: LucideIcons.rectangleEllipsis,
                           controller: _codigoCtrl,
                           hint: 'Copia el código que te llegó',
                           action: TextInputAction.next,
@@ -139,7 +140,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         const SizedBox(height: 14),
                         AuthField(
                           label: 'Nueva contraseña',
-                          icon: Icons.lock_outline_rounded,
+                          icon: LucideIcons.lock,
                           controller: _passwordCtrl,
                           hint: 'Mínimo 8 caracteres',
                           obscure: _obscure,
@@ -150,7 +151,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         const SizedBox(height: 14),
                         AuthField(
                           label: 'Repite la contraseña',
-                          icon: Icons.lock_reset_rounded,
+                          icon: LucideIcons.keyRound,
                           controller: _confirmCtrl,
                           hint: 'La misma contraseña',
                           obscure: _obscure,
@@ -164,7 +165,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         label: _loading
                             ? (_codigoEnviado ? 'Cambiando…' : 'Enviando…')
                             : (_codigoEnviado ? 'Cambiar contraseña' : 'Enviar código'),
-                        icon: _codigoEnviado ? Icons.check_rounded : Icons.send_rounded,
+                        icon: _codigoEnviado ? LucideIcons.check : LucideIcons.send,
                         primary: true,
                         height: 56,
                         onPressed: _loading ? () {} : (_codigoEnviado ? _restablecer : _enviarCodigo),
@@ -184,7 +185,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    Icon(Icons.wifi_rounded, color: AppColors.accent),
+                    Icon(LucideIcons.wifi, color: AppColors.accent),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text('Este paso necesita internet. Revisa también tu carpeta de spam.', style: text.bodySmall),

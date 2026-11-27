@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'glass.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Piezas compartidas por los formularios de registro (gasto, labor,
 /// ingreso, incidencia): mismo estilo, botones grandes y poco texto.
@@ -87,7 +88,7 @@ class RecordSheetScaffold extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.phone_android_rounded, size: 13, color: AppColors.warning),
+                        Icon(LucideIcons.smartphone, size: 13, color: AppColors.warning),
                         const SizedBox(width: 5),
                         Text(
                           'Se guarda en el teléfono',
@@ -98,7 +99,7 @@ class RecordSheetScaffold extends StatelessWidget {
                   ),
                   const Spacer(),
                   GlassCircleButton(
-                    icon: Icons.close_rounded,
+                    icon: LucideIcons.x,
                     tooltip: 'Cerrar',
                     size: 38,
                     onPressed: () => Navigator.of(context).pop(),
@@ -110,12 +111,12 @@ class RecordSheetScaffold extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(Icons.eco_outlined, size: 15, color: AppColors.accent),
+                  Icon(LucideIcons.leaf, size: 15, color: AppColors.accent),
                   const SizedBox(width: 5),
                   Expanded(child: Text(subtitle, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
                   if (date != null)
                     ActionChip(
-                      avatar: Icon(Icons.event_rounded, size: 16, color: AppColors.accent),
+                      avatar: Icon(LucideIcons.calendar, size: 16, color: AppColors.accent),
                       label: Text(DateUtils.isSameDay(date, DateTime.now()) ? 'Hoy' : DateFormat('d MMM', 'es').format(date)),
                       onPressed: () => _pickDate(context),
                     ),
@@ -167,7 +168,7 @@ class RecordSaveBar extends StatelessWidget {
             Expanded(
               child: AgroActionButton(
                 label: saving ? 'Guardando…' : label,
-                icon: Icons.save_rounded,
+                icon: LucideIcons.save,
                 primary: true,
                 height: 56,
                 onPressed: saving ? () {} : onSave,
@@ -255,7 +256,7 @@ class SelectPill extends StatelessWidget {
             ),
             if (selected) ...[
               const SizedBox(width: 5),
-              Icon(Icons.check_rounded, size: 17, color: fg),
+              Icon(LucideIcons.check, size: 17, color: fg),
             ],
           ],
         ),
@@ -498,7 +499,7 @@ class PhotoPickerTile extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(14)),
             child: photo == null
-                ? Icon(Icons.photo_outlined, color: AppColors.accent)
+                ? Icon(LucideIcons.image, color: AppColors.accent)
                 : Image.file(photo!, fit: BoxFit.cover),
           ),
           const SizedBox(width: 12),
@@ -514,13 +515,13 @@ class PhotoPickerTile extends StatelessWidget {
           IconButton(
             tooltip: 'Galería',
             onPressed: () => onPick(ImageSource.gallery),
-            icon: Icon(Icons.photo_library_outlined, color: AppColors.accent),
+            icon: Icon(LucideIcons.images, color: AppColors.accent),
           ),
           IconButton.filled(
             tooltip: 'Cámara',
             style: IconButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: AppColors.onAccent),
             onPressed: () => onPick(ImageSource.camera),
-            icon: const Icon(Icons.photo_camera_rounded),
+            icon: const Icon(LucideIcons.camera),
           ),
         ],
       ),
@@ -543,7 +544,7 @@ class RecordSummary extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.verified_outlined, color: AppColors.accent, size: 22),
+          Icon(LucideIcons.badgeCheck, color: AppColors.accent, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

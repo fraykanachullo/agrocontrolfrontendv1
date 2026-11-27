@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Barra de navegación flotante de vidrio. Todas las pestañas muestran
 /// icono y nombre; la activa se resalta con el color de acento.
@@ -19,32 +20,32 @@ class BottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       _NavItem(
-        Icons.home_outlined,
-        Icons.home_rounded,
+        LucideIcons.house,
+        LucideIcons.house,
         'Inicio',
         () => context.go('/c/$campaignId/inicio'),
       ),
       _NavItem(
-        Icons.menu_book_outlined,
-        Icons.menu_book,
+        LucideIcons.bookOpen,
+        LucideIcons.bookOpen,
         'Cuaderno',
         () => context.go('/c/$campaignId/cuaderno'),
       ),
       _NavItem(
-        Icons.local_shipping_outlined,
-        Icons.local_shipping,
+        LucideIcons.truck,
+        LucideIcons.truck,
         'Cosechas',
         () => context.go('/c/$campaignId/cosechas'),
       ),
       _NavItem(
-        Icons.account_balance_wallet_outlined,
-        Icons.account_balance_wallet,
+        LucideIcons.wallet,
+        LucideIcons.wallet,
         'Resumen',
         () => context.go('/c/$campaignId/resumen'),
       ),
       _NavItem(
-        Icons.manage_accounts_outlined,
-        Icons.manage_accounts,
+        LucideIcons.userCog,
+        LucideIcons.userCog,
         'Perfil',
         () => context.push('/perfil'),
       ),

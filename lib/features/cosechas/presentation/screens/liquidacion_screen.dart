@@ -12,6 +12,7 @@ import '../../../../core/widgets/glass.dart';
 import '../../../cuaderno/data/datasources/evidencia_local_datasource.dart';
 import '../../domain/entities/cosecha.dart';
 import '../liquidacion_model.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Línea editable: una calidad con sus javas vendidas y su precio.
 class _Linea {
@@ -192,7 +193,7 @@ class _LiquidacionScreenState extends ConsumerState<LiquidacionScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Expanded(child: Text(_corrigiendo ? 'Corregir liquidación' : 'Registrar liquidación', overflow: TextOverflow.ellipsis, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
                 ],
@@ -215,8 +216,8 @@ class _LiquidacionScreenState extends ConsumerState<LiquidacionScreen> {
             const SectionHeader(title: '¿Cómo registras la venta?'),
             OptionTiles<bool>(
               options: const [
-                (true, 'Monto total', Icons.payments_rounded),
-                (false, 'Por calidad', Icons.grid_on_rounded),
+                (true, 'Monto total', LucideIcons.banknote),
+                (false, 'Por calidad', LucideIcons.grid3x3),
               ],
               selected: _modoTotal,
               onSelected: (v) => setState(() => _modoTotal = v),
@@ -249,8 +250,8 @@ class _LiquidacionScreenState extends ConsumerState<LiquidacionScreen> {
             const SectionHeader(title: '¿Ya recibiste el dinero?'),
             OptionTiles<bool>(
               options: const [
-                (false, 'Aún no', Icons.hourglass_top_rounded),
-                (true, 'Sí, ya cobré', Icons.check_circle_rounded),
+                (false, 'Aún no', LucideIcons.hourglass),
+                (true, 'Sí, ya cobré', LucideIcons.circleCheck),
               ],
               selected: _cobrado,
               onSelected: (v) => setState(() => _cobrado = v),
@@ -322,7 +323,7 @@ class _LiquidacionScreenState extends ConsumerState<LiquidacionScreen> {
           const SizedBox(height: 2),
           Row(
             children: [
-              Icon(Icons.storefront_outlined, size: 16, color: AppColors.accent),
+              Icon(LucideIcons.store, size: 16, color: AppColors.accent),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
@@ -449,7 +450,7 @@ class _LiquidacionScreenState extends ConsumerState<LiquidacionScreen> {
             decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(12)),
             child: Row(
               children: [
-                Icon(_merma > 0 ? Icons.warning_amber_rounded : Icons.verified_outlined, size: 20, color: _merma > 0 ? AppColors.warning : AppColors.accent),
+                Icon(_merma > 0 ? LucideIcons.triangleAlert : LucideIcons.badgeCheck, size: 20, color: _merma > 0 ? AppColors.warning : AppColors.accent),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -530,7 +531,7 @@ class _LiquidacionScreenState extends ConsumerState<LiquidacionScreen> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.receipt_long_rounded, color: AppColors.accent, size: 20),
+                  Icon(LucideIcons.receiptText, color: AppColors.accent, size: 20),
                   const SizedBox(width: 8),
                   Expanded(child: Text('Recibo de liquidación', overflow: TextOverflow.ellipsis, style: text.titleSmall)),
                 ],

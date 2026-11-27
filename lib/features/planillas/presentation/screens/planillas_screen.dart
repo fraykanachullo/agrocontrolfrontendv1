@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../domain/entities/planilla.dart';
 import '../planilla_routes.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Hojas de anotación de la campaña: las que siguen abiertas y las ya
 /// enviadas como despacho.
@@ -80,7 +81,7 @@ class PlanillasScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Text('Hojas de anotación', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ],
@@ -96,7 +97,7 @@ class PlanillasScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    Icon(Icons.grid_on_rounded, color: AppColors.textSubtle, size: 32),
+                    Icon(LucideIcons.grid3x3, color: AppColors.textSubtle, size: 32),
                     const SizedBox(height: 8),
                     Text('Aún no hay hojas', style: text.bodyMedium),
                     Text('Cada despacho al mercado lleva su hoja de anotación', style: text.bodySmall, textAlign: TextAlign.center),
@@ -113,7 +114,7 @@ class PlanillasScreen extends ConsumerWidget {
                 minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 child: AgroActionButton(
                   label: 'Nueva hoja',
-                  icon: Icons.add_rounded,
+                  icon: LucideIcons.plus,
                   primary: true,
                   height: 56,
                   onPressed: () => _abrir(context, ref),
@@ -152,7 +153,7 @@ class _HojaCard extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(14)),
-            child: Icon(enviada ? Icons.local_shipping_rounded : Icons.edit_note_rounded, color: color),
+            child: Icon(enviada ? LucideIcons.truck : LucideIcons.notebookPen, color: color),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -189,7 +190,7 @@ class _HojaCard extends StatelessWidget {
             IconButton(
               tooltip: 'Eliminar',
               onPressed: onEliminar,
-              icon: Icon(Icons.delete_outline_rounded, color: AppColors.textSubtle),
+              icon: Icon(LucideIcons.trash2, color: AppColors.textSubtle),
             ),
         ],
       ),

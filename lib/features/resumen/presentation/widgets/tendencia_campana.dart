@@ -11,6 +11,7 @@ import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../../campanas/domain/entities/campana.dart';
 import '../../domain/tendencia.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 final _compacto = NumberFormat.compact(locale: 'es');
 final _entero = NumberFormat('#,##0', 'es_419');
@@ -331,11 +332,11 @@ class _TendenciaGeneralState extends ConsumerState<TendenciaGeneral> {
         const SizedBox(height: 6),
         Row(
           children: [
-            _Flecha(icon: Icons.chevron_left_rounded, onTap: i > 0 ? () => setState(() => _anio = anios[i - 1]) : null),
+            _Flecha(icon: LucideIcons.chevronLeft, onTap: i > 0 ? () => setState(() => _anio = anios[i - 1]) : null),
             Expanded(
               child: Text('$anio', textAlign: TextAlign.center, style: text.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
             ),
-            _Flecha(icon: Icons.chevron_right_rounded, onTap: i < anios.length - 1 ? () => setState(() => _anio = anios[i + 1]) : null),
+            _Flecha(icon: LucideIcons.chevronRight, onTap: i < anios.length - 1 ? () => setState(() => _anio = anios[i + 1]) : null),
           ],
         ),
         const SizedBox(height: 6),
@@ -509,7 +510,7 @@ class _GraficoCampanas extends StatelessWidget {
                   text.labelSmall!.copyWith(color: AppColors.textMuted),
                   textAlign: TextAlign.left,
                   children: [
-                    TextSpan(text: '— ', style: TextStyle(color: curvas[s.barIndex].color, fontWeight: FontWeight.w900)),
+                    TextSpan(text: '— ', style: TextStyle(color: curvas[s.barIndex].color, fontWeight: FontWeight.w800)),
                     TextSpan(
                       text: '${s.y < 0 ? '-' : ''}${formatSoles(s.y.abs())}',
                       style: AppTheme.display(fontSize: 13, color: AppColors.text),
@@ -566,7 +567,7 @@ class _FilaRanking extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(valor >= 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 14, color: AppColors.textMuted),
+              Icon(valor >= 0 ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 14, color: AppColors.textMuted),
               Text(
                 '${valor < 0 ? '-' : ''}${formatSoles(valor.abs())}',
                 style: AppTheme.display(fontSize: 14, color: AppColors.text),
@@ -626,7 +627,7 @@ class _TarjetaTendenciaState extends State<_TarjetaTendencia> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Icon(Icons.show_chart_rounded, color: AppColors.textSubtle),
+              Icon(LucideIcons.chartLine, color: AppColors.textSubtle),
               const SizedBox(width: 12),
               Expanded(child: Text('Registra gastos y ventas para ver la tendencia.', style: text.bodyMedium)),
             ],
@@ -667,7 +668,7 @@ class _TarjetaTendenciaState extends State<_TarjetaTendencia> {
           const SizedBox(height: 6),
           Row(
             children: [
-              _Flecha(icon: Icons.chevron_left_rounded, onTap: i > 0 ? () => setState(() => _periodo = opciones[i - 1]) : null),
+              _Flecha(icon: LucideIcons.chevronLeft, onTap: i > 0 ? () => setState(() => _periodo = opciones[i - 1]) : null),
               Expanded(
                 child: Text(
                   modo.nombrePeriodo!(periodo),
@@ -676,7 +677,7 @@ class _TarjetaTendenciaState extends State<_TarjetaTendencia> {
                 ),
               ),
               _Flecha(
-                icon: Icons.chevron_right_rounded,
+                icon: LucideIcons.chevronRight,
                 onTap: i < opciones.length - 1 ? () => setState(() => _periodo = opciones[i + 1]) : null,
               ),
             ],
@@ -709,7 +710,7 @@ class _TarjetaTendenciaState extends State<_TarjetaTendencia> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: () => setState(() => _verTabla = !_verTabla),
-            icon: Icon(_verTabla ? Icons.expand_less_rounded : Icons.table_rows_outlined, size: 18),
+            icon: Icon(_verTabla ? LucideIcons.chevronUp : LucideIcons.rows3, size: 18),
             label: Text(_verTabla ? 'Ocultar datos' : 'Ver datos ${modo.porTramo}'),
           ),
         ),
@@ -782,7 +783,7 @@ class _Cabecera extends StatelessWidget {
           ),
         ),
         GlassCircleButton(
-          icon: Icons.info_outline_rounded,
+          icon: LucideIcons.info,
           tooltip: 'Qué dice este gráfico',
           size: 36,
           onPressed: () => _abrir(context),
@@ -925,7 +926,7 @@ class _Grafico extends StatelessWidget {
                   text.labelSmall!.copyWith(color: AppColors.textMuted),
                   textAlign: TextAlign.left,
                   children: [
-                    TextSpan(text: '— ', style: TextStyle(color: colores[s.barIndex], fontWeight: FontWeight.w900)),
+                    TextSpan(text: '— ', style: TextStyle(color: colores[s.barIndex], fontWeight: FontWeight.w800)),
                     TextSpan(
                       text: '${s.y < 0 ? '-' : ''}${formatSoles(s.y.abs())}',
                       style: AppTheme.display(fontSize: 13, color: AppColors.text),

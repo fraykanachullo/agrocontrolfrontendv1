@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/ubicacion.dart';
 import '../../../../core/widgets/glass.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Ubicación del terreno con el GPS del teléfono (sin mapas inventados:
 /// solo las coordenadas reales y un botón para abrirlas en Google Maps).
@@ -29,7 +30,7 @@ class UbicacionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(marcada ? Icons.location_on_rounded : Icons.location_searching_rounded, color: AppColors.accent),
+              Icon(marcada ? LucideIcons.mapPin : LucideIcons.locate, color: AppColors.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -53,14 +54,14 @@ class UbicacionCard extends StatelessWidget {
               Expanded(
                 child: AgroActionButton(
                   label: buscando ? 'Buscando señal…' : (marcada ? 'Volver a marcar' : 'Marcar ubicación aquí'),
-                  icon: Icons.my_location_rounded,
+                  icon: LucideIcons.locateFixed,
                   height: 46,
                   onPressed: buscando ? () {} : onMarcar,
                 ),
               ),
               if (marcada) ...[
                 const SizedBox(width: 8),
-                GlassCircleButton(icon: Icons.map_outlined, tooltip: 'Ver en el mapa', size: 46, onPressed: () => abrirEnMapa(lat!, lng!)),
+                GlassCircleButton(icon: LucideIcons.map, tooltip: 'Ver en el mapa', size: 46, onPressed: () => abrirEnMapa(lat!, lng!)),
               ],
             ],
           ),

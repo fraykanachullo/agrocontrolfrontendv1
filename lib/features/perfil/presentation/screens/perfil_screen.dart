@@ -17,6 +17,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_mode_provider.dart';
 import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 final _numero = NumberFormat('#,##0.##', 'es_419');
 
@@ -220,7 +221,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  GlassCircleButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
+                  GlassCircleButton(icon: LucideIcons.arrowLeft, tooltip: 'Volver', onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 12),
                   Text('Perfil', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ],
@@ -255,7 +256,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
                             Text(user?.email ?? '', style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
                             const SizedBox(height: 6),
                             _Pill(
-                              icon: (user?.isPremium ?? false) ? Icons.workspace_premium_rounded : Icons.eco_outlined,
+                              icon: (user?.isPremium ?? false) ? LucideIcons.award : LucideIcons.leaf,
                               label: (user?.isPremium ?? false) ? 'Plan Premium' : 'Plan Gratuito',
                             ),
                           ],
@@ -280,18 +281,18 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
             const SectionHeader(title: 'Tu campo'),
             _Group(children: [
               _Tile(
-                icon: Icons.eco_rounded,
+                icon: LucideIcons.leaf,
                 title: 'Mis campañas',
                 subtitle: '$activas activa${activas == 1 ? '' : 's'}',
                 onTap: () => context.go('/campanas'),
               ),
               _Tile(
-                icon: Icons.landscape_rounded,
+                icon: LucideIcons.mountain,
                 title: 'Mis terrenos',
                 onTap: () => context.push('/terrenos'),
               ),
               _Tile(
-                icon: Icons.grid_on_rounded,
+                icon: LucideIcons.grid3x3,
                 title: 'Plantillas de cultivo',
                 subtitle: 'Calidades, filas y envase de la hoja',
                 onTap: () => context.push('/plantillas'),
@@ -302,8 +303,8 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
             _Group(children: [
               _Tile(
                 icon: pendientes > 0
-                    ? Icons.cloud_upload_outlined
-                    : (ultimaSync == null ? Icons.cloud_off_outlined : Icons.cloud_done_outlined),
+                    ? LucideIcons.cloudUpload
+                    : (ultimaSync == null ? LucideIcons.cloudOff : LucideIcons.cloudCheck),
                 iconColor: pendientes > 0 || ultimaSync == null ? AppColors.warning : AppColors.accent,
                 title: pendientes > 0
                     ? '$pendientes cambio${pendientes == 1 ? '' : 's'} por subir'
@@ -319,7 +320,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
             const SectionHeader(title: 'Respaldo'),
             _Group(children: [
               _Tile(
-                icon: Icons.save_alt_rounded,
+                icon: LucideIcons.download,
                 iconColor: ultimoRespaldo == null ? AppColors.warning : null,
                 title: 'Guardar respaldo',
                 subtitle: ultimoRespaldo == null
@@ -331,7 +332,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
                 onTap: _guardarRespaldo,
               ),
               _Tile(
-                icon: Icons.settings_backup_restore_rounded,
+                icon: LucideIcons.archiveRestore,
                 title: 'Restaurar respaldo',
                 subtitle: 'Recupera tus datos en un teléfono nuevo',
                 onTap: _restaurarRespaldo,
@@ -349,9 +350,9 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
                     const SizedBox(height: 10),
                     OptionTiles<ThemeMode>(
                       options: const [
-                        (ThemeMode.light, 'Claro', Icons.light_mode_rounded),
-                        (ThemeMode.dark, 'Oscuro', Icons.dark_mode_rounded),
-                        (ThemeMode.system, 'Del teléfono', Icons.phone_android_rounded),
+                        (ThemeMode.light, 'Claro', LucideIcons.sun),
+                        (ThemeMode.dark, 'Oscuro', LucideIcons.moon),
+                        (ThemeMode.system, 'Del teléfono', LucideIcons.smartphone),
                       ],
                       selected: modo,
                       onSelected: (m) => ref.read(themeModeProvider.notifier).set(m),
@@ -360,13 +361,13 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
                 ),
               ),
               _Tile(
-                icon: Icons.local_shipping_outlined,
+                icon: LucideIcons.truck,
                 title: 'Avisar despacho demorado',
                 subtitle: 'Si no llega al mercado en ${ref.watch(diasAvisoDespachoProvider)} días',
                 onTap: _elegirDiasAviso,
               ),
               _Tile(
-                icon: Icons.square_foot_rounded,
+                icon: LucideIcons.landPlot,
                 title: 'Tamaño del topo',
                 subtitle: '1 topo = ${_numero.format(m2PorTopo)} m² en tu zona',
                 onTap: _editarTopo,
@@ -426,7 +427,7 @@ class _CerrarSesionButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.logout_rounded, size: 20, color: color),
+              Icon(LucideIcons.logOut, size: 20, color: color),
               const SizedBox(width: 10),
               Text('Cerrar sesión', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
             ],
@@ -518,7 +519,7 @@ class _Tile extends StatelessWidget {
                 ],
               ),
             ),
-            trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+            trailing ?? Icon(LucideIcons.chevronRight, color: AppColors.textSubtle),
           ],
         ),
       ),

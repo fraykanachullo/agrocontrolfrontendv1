@@ -11,6 +11,7 @@ import '../../../../core/widgets/glass.dart';
 import '../../domain/entities/campana.dart';
 import '../widgets/campaign_tile.dart';
 import '../widgets/comparativo_campanas.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pestañas de "Tus campañas".
 enum _Vista { activas, cerradas, comparar }
@@ -75,7 +76,7 @@ class _CampaignSelectorScreenState extends ConsumerState<CampaignSelectorScreen>
                   children: [
                     Expanded(
                       child: _Tab(
-                        icon: Icons.check_circle_outline_rounded,
+                        icon: LucideIcons.circleCheck,
                         label: 'Activas',
                         count: activas.length,
                         selected: _vista == _Vista.activas,
@@ -85,7 +86,7 @@ class _CampaignSelectorScreenState extends ConsumerState<CampaignSelectorScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: _Tab(
-                        icon: Icons.inventory_2_outlined,
+                        icon: LucideIcons.package,
                         label: 'Cerradas',
                         count: cerradas.length,
                         selected: _vista == _Vista.cerradas,
@@ -95,7 +96,7 @@ class _CampaignSelectorScreenState extends ConsumerState<CampaignSelectorScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: _Tab(
-                        icon: Icons.bar_chart_rounded,
+                        icon: LucideIcons.chartColumn,
                         label: 'Comparar',
                         selected: _vista == _Vista.comparar,
                         onTap: () => setState(() => _vista = _Vista.comparar),
@@ -112,7 +113,7 @@ class _CampaignSelectorScreenState extends ConsumerState<CampaignSelectorScreen>
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
-                      Icon(Icons.cloud_off_rounded, color: AppColors.error, size: 32),
+                      Icon(LucideIcons.cloudOff, color: AppColors.error, size: 32),
                       const SizedBox(height: 8),
                       Text(state.error!, textAlign: TextAlign.center, style: text.bodySmall),
                       TextButton(
@@ -155,7 +156,7 @@ class _CampaignSelectorScreenState extends ConsumerState<CampaignSelectorScreen>
               const SizedBox(height: 10),
               AgroActionButton(
                 label: 'Nueva campaña',
-                icon: Icons.add_circle_rounded,
+                icon: LucideIcons.circlePlus,
                 primary: true,
                 height: 56,
                 onPressed: () => context.push('/nueva-campana'),
@@ -208,7 +209,7 @@ class _ConsolidatedCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.account_balance_wallet_outlined, size: 18, color: AppColors.accent),
+              Icon(LucideIcons.wallet, size: 18, color: AppColors.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('BALANCE CONSOLIDADO', style: text.labelSmall?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w700)),

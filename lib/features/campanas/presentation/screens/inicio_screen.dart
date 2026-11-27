@@ -15,6 +15,7 @@ import '../campaign_actions.dart';
 import '../campaign_display.dart';
 import '../../../cuaderno/presentation/widgets/editar_registro.dart';
 import '../widgets/campaign_tile.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // es_419: miles con coma y decimales con punto (S/ 48,320.20), como se usa en Perú.
 final _amount = NumberFormat('#,##0.00', 'es_419');
@@ -22,14 +23,14 @@ final _count = NumberFormat('#,##0', 'es_419');
 
 /// Atajos de registro rápido: las categorías de gasto más frecuentes en campo.
 const _quickExpenses = <(IconData, String, String)>[
-  (Icons.groups_rounded, 'Cuadrilla', 'Mano de obra'),
-  (Icons.pest_control_rounded, 'Fumigación', 'Fitosanitarios'),
-  (Icons.grass_rounded, 'Abonos', 'Fertilizantes'),
-  (Icons.water_drop_rounded, 'Riego', 'Riego'),
-  (Icons.agriculture_rounded, 'Maquinaria', 'Maquinaria'),
-  (Icons.inventory_2_rounded, 'Envases', 'Envases'),
-  (Icons.spa_rounded, 'Semilla', 'Semilla / plantín'),
-  (Icons.more_horiz_rounded, 'Otro', 'Otros'),
+  (LucideIcons.users, 'Cuadrilla', 'Mano de obra'),
+  (LucideIcons.bug, 'Fumigación', 'Fitosanitarios'),
+  (LucideIcons.flaskRound, 'Abonos', 'Fertilizantes'),
+  (LucideIcons.droplet, 'Riego', 'Riego'),
+  (LucideIcons.tractor, 'Maquinaria', 'Maquinaria'),
+  (LucideIcons.package, 'Envases', 'Envases'),
+  (LucideIcons.bean, 'Semilla', 'Semilla / plantín'),
+  (LucideIcons.ellipsis, 'Otro', 'Otros'),
 ];
 
 /// Formatea un monto con signo: "+S/ 1,200.00" / "-S/ 1,200.00".
@@ -89,7 +90,7 @@ class _InicioScreenState extends ConsumerState<InicioScreen> {
         else ...[
           AgroActionButton(
             label: 'Registrar gasto o jornal',
-            icon: Icons.add_circle_rounded,
+            icon: LucideIcons.circlePlus,
             primary: true,
             height: 56,
             onPressed: () => _openForm(campana, 'Gasto'),
@@ -97,7 +98,7 @@ class _InicioScreenState extends ConsumerState<InicioScreen> {
           const SizedBox(height: 10),
           AgroActionButton(
             label: 'Registrar despacho o venta',
-            icon: Icons.local_shipping_rounded,
+            icon: LucideIcons.truck,
             height: 54,
             onPressed: () => context.go('/c/${campana.id}/cosechas'),
           ),
@@ -164,7 +165,7 @@ class _InicioScreenState extends ConsumerState<InicioScreen> {
                         ],
                       ),
                     ),
-                    if (c.id == current.id) Icon(Icons.check_circle_rounded, color: AppColors.accent),
+                    if (c.id == current.id) Icon(LucideIcons.circleCheck, color: AppColors.accent),
                   ],
                 ),
               ),
@@ -175,7 +176,7 @@ class _InicioScreenState extends ConsumerState<InicioScreen> {
               Navigator.of(ctx).pop();
               context.push('/nueva-campana');
             },
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(LucideIcons.plus),
             label: const Text('Nueva campaña'),
           ),
         ],
@@ -202,13 +203,13 @@ class _InicioScreenState extends ConsumerState<InicioScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (!campana.isClosed) ...[
-                action(Icons.north_east_rounded, 'Registrar ingreso directo', () => _openForm(campana, 'Ingreso')),
-                action(Icons.agriculture_rounded, 'Registrar labor', () => _openForm(campana, 'Actividad')),
+                action(LucideIcons.arrowUpRight, 'Registrar ingreso directo', () => _openForm(campana, 'Ingreso')),
+                action(LucideIcons.tractor, 'Registrar labor', () => _openForm(campana, 'Actividad')),
               ],
-              action(Icons.calendar_month_rounded, 'Ver historial', () => context.push('/c/${campana.id}/historial')),
-              action(Icons.add_circle_outline_rounded, 'Nueva campaña', () => context.push('/nueva-campana')),
+              action(LucideIcons.calendarDays, 'Ver historial', () => context.push('/c/${campana.id}/historial')),
+              action(LucideIcons.circlePlus, 'Nueva campaña', () => context.push('/nueva-campana')),
               if (campana.isActive)
-                action(Icons.lock_outline_rounded, 'Cerrar campaña', () => closeCampanaFlow(context, ref, campana),
+                action(LucideIcons.lock, 'Cerrar campaña', () => closeCampanaFlow(context, ref, campana),
                     color: AppColors.error),
             ],
           ),
@@ -245,7 +246,7 @@ class _Greeting extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.wb_sunny_outlined, size: 15, color: AppColors.accent),
+            Icon(LucideIcons.sun, size: 15, color: AppColors.accent),
             const SizedBox(width: 5),
             Text(_greeting, style: text.bodySmall),
           ],
@@ -297,7 +298,7 @@ class _CampaignChip extends StatelessWidget {
           const SizedBox(width: 8),
           _StagePill(stage: stage),
           const SizedBox(width: 4),
-          Icon(Icons.unfold_more_rounded, size: 18, color: AppColors.textSubtle),
+          Icon(LucideIcons.chevronsUpDown, size: 18, color: AppColors.textSubtle),
         ],
       ),
     );
@@ -363,7 +364,7 @@ class _BalanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.analytics_outlined, size: 16, color: AppColors.accent),
+              Icon(LucideIcons.chartPie, size: 16, color: AppColors.accent),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -372,7 +373,7 @@ class _BalanceCard extends StatelessWidget {
                 ),
               ),
               GlassCircleButton(
-                icon: Icons.info_outline_rounded,
+                icon: LucideIcons.info,
                 tooltip: 'Cómo se calcula',
                 size: 32,
                 onPressed: () => _explain(context),
@@ -407,7 +408,7 @@ class _BalanceCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _MiniStat(
-                  icon: Icons.south_west_rounded,
+                  icon: LucideIcons.arrowDownLeft,
                   label: 'Ingresos',
                   value: 'S/ ${_amount.format(ingresos)}',
                   color: AppColors.positive,
@@ -417,7 +418,7 @@ class _BalanceCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _MiniStat(
-                  icon: Icons.north_east_rounded,
+                  icon: LucideIcons.arrowUpRight,
                   label: 'Gastos',
                   value: 'S/ ${_amount.format(gastos)}',
                   color: AppColors.expense,
@@ -491,7 +492,7 @@ class _TeDeben extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: color, size: 22),
+              Icon(LucideIcons.triangleAlert, color: color, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -503,7 +504,7 @@ class _TeDeben extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: color),
+              Icon(LucideIcons.chevronRight, color: color),
             ],
           ),
         ),
@@ -530,7 +531,7 @@ class _ProfitBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(positive ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 16, color: color),
+          Icon(positive ? LucideIcons.trendingUp : LucideIcons.trendingDown, size: 16, color: color),
           const SizedBox(width: 5),
           Text(
             '${positive ? '+' : ''}${rate.toStringAsFixed(1)}% de rentabilidad',
@@ -623,7 +624,7 @@ class _StageProgress extends StatelessWidget {
             const SizedBox(height: 10),
             AgroActionButton(
               label: '¿Ya sembraste? Registrar siembra',
-              icon: Icons.spa_rounded,
+              icon: LucideIcons.sprout,
               height: 44,
               onPressed: () => showLaborSheet(
                 context,
@@ -774,7 +775,7 @@ class _PendingShipments extends StatelessWidget {
                         color: AppColors.accentSoft,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.storefront_outlined, color: AppColors.accent, size: 22),
+                      child: Icon(LucideIcons.store, color: AppColors.accent, size: 22),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -796,7 +797,7 @@ class _PendingShipments extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+                    Icon(LucideIcons.chevronRight, color: AppColors.textSubtle),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -872,7 +873,7 @@ class _TodayMovements extends ConsumerWidget {
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
-                      Icon(Icons.event_available_rounded, color: AppColors.textSubtle, size: 32),
+                      Icon(LucideIcons.calendarCheck, color: AppColors.textSubtle, size: 32),
                       const SizedBox(height: 8),
                       Text('Sin movimientos hoy', style: Theme.of(context).textTheme.bodyMedium),
                       const SizedBox(height: 2),
@@ -908,11 +909,11 @@ class MovementTile extends ConsumerWidget {
     // Las ventas (cosechas con monto) son ingreso, igual que los ingresos directos.
     final esIngreso = entry.tipo == 'ingreso' || entry.tipo == 'cosecha';
     final (icon, color) = switch (entry.tipo) {
-      'gasto' => (Icons.payments_outlined, AppColors.expense),
-      'ingreso' => (Icons.savings_outlined, AppColors.positive),
-      'cosecha' => (Icons.local_shipping_outlined, AppColors.warning),
-      'incidencia' => (Icons.report_outlined, AppColors.error),
-      _ => (Icons.agriculture_outlined, AppColors.info),
+      'gasto' => (LucideIcons.banknote, AppColors.expense),
+      'ingreso' => (LucideIcons.piggyBank, AppColors.positive),
+      'cosecha' => (LucideIcons.truck, AppColors.warning),
+      'incidencia' => (LucideIcons.octagonAlert, AppColors.error),
+      _ => (LucideIcons.tractor, AppColors.info),
     };
     final monto = entry.monto;
     final syncColor = entry.isSynced ? AppColors.accent : AppColors.warning;
@@ -992,7 +993,7 @@ class _NoCampaignView extends ConsumerWidget {
         const SizedBox(height: 20),
         AgroActionButton(
           label: 'Nueva campaña',
-          icon: Icons.add_rounded,
+          icon: LucideIcons.plus,
           primary: true,
           onPressed: () => context.push('/nueva-campana'),
         ),

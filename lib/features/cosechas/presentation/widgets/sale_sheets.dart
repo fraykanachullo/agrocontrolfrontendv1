@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../domain/entities/cosecha.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Modalidades de venta (RF-COS-03 a RF-COS-05).
 enum SaleMode { despachoConHoja, ventaEnCampo, despachoLibre }
@@ -46,7 +47,7 @@ Future<SaleMode?> showSaleModePicker(BuildContext context) {
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+                  Icon(LucideIcons.chevronRight, color: AppColors.textSubtle),
                 ],
               ),
             ),
@@ -61,11 +62,11 @@ Future<SaleMode?> showSaleModePicker(BuildContext context) {
             children: [
               Text('¿Cómo vas a vender?', style: text.titleLarge),
               const SizedBox(height: 14),
-              option(SaleMode.despachoConHoja, Icons.grid_on_rounded, 'Despacho con hoja',
+              option(SaleMode.despachoConHoja, LucideIcons.grid3x3, 'Despacho con hoja',
                   'Al mercado (ej. Lima). Anotas las javas por fila y calidad.', AppColors.accent),
-              option(SaleMode.ventaEnCampo, Icons.scale_rounded, 'Venta en campo',
+              option(SaleMode.ventaEnCampo, LucideIcons.scale, 'Venta en campo',
                   'El comprador se lleva todo. Se pesa en balanza y se cobra.', AppColors.positive),
-              option(SaleMode.despachoLibre, Icons.local_shipping_outlined, 'Despacho libre',
+              option(SaleMode.despachoLibre, LucideIcons.truck, 'Despacho libre',
                   'Al mercado (ej. Arequipa). El comprador anota y luego te da su lista.', AppColors.warning),
             ],
           ),
@@ -223,15 +224,15 @@ class _FieldSaleSheetState extends ConsumerState<_FieldSaleSheet> {
         TextField(
           controller: _buyerCtrl,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Nombre del comprador', prefixIcon: Icon(Icons.person_outline_rounded)),
+          decoration: const InputDecoration(hintText: 'Nombre del comprador', prefixIcon: Icon(LucideIcons.user)),
         ),
         const SizedBox(height: 22),
         const StepTitle(number: 2, title: '¿Cómo se cobra?'),
         OptionTiles<String>(
           options: const [
-            ('kilo', 'Por kilo', Icons.scale_rounded),
-            ('saco', 'Por saco', Icons.shopping_bag_outlined),
-            ('java', 'Por java', Icons.inventory_2_outlined),
+            ('kilo', 'Por kilo', LucideIcons.scale),
+            ('saco', 'Por saco', LucideIcons.shoppingBag),
+            ('java', 'Por java', LucideIcons.package),
           ],
           selected: _mode,
           onSelected: (v) => setState(() => _mode = v),
@@ -287,8 +288,8 @@ class _FieldSaleSheetState extends ConsumerState<_FieldSaleSheet> {
         const StepTitle(number: 4, title: '¿Ya te pagó?'),
         OptionTiles<bool>(
           options: const [
-            (true, 'Ya pagó', Icons.check_circle_rounded),
-            (false, 'Debe', Icons.pending_actions_rounded),
+            (true, 'Ya pagó', LucideIcons.circleCheck),
+            (false, 'Debe', LucideIcons.clockAlert),
           ],
           selected: _pagado,
           onSelected: (v) => setState(() => _pagado = v),
@@ -387,12 +388,12 @@ class _FreeDispatchSheetState extends ConsumerState<_FreeDispatchSheet> {
         TextField(
           controller: _buyerCtrl,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Quién recibe y anota', prefixIcon: Icon(Icons.handshake_outlined)),
+          decoration: const InputDecoration(hintText: 'Quién recibe y anota', prefixIcon: Icon(LucideIcons.handshake)),
         ),
         const SizedBox(height: 22),
         const StepTitle(number: 3, title: 'Carga aproximada'),
         OptionTiles<String>(
-          options: const [('java', 'Javas', Icons.inventory_2_outlined), ('saco', 'Sacos', Icons.shopping_bag_outlined)],
+          options: const [('java', 'Javas', LucideIcons.package), ('saco', 'Sacos', LucideIcons.shoppingBag)],
           selected: _envase,
           onSelected: (v) => setState(() => _envase = v),
         ),

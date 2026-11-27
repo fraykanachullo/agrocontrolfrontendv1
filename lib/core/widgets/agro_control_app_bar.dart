@@ -5,6 +5,7 @@ import '../providers/app_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_mode_provider.dart';
 import 'glass.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Barra superior común: marca + sección actual, estado de sincronización,
 /// cambio de modo claro/oscuro y acceso al perfil.
@@ -40,9 +41,11 @@ class AgroControlAppBar extends ConsumerWidget implements PreferredSizeWidget {
             children: [
               if (showBackButton)
                 GlassCircleButton(
-                  icon: Icons.arrow_back_rounded,
+                  icon: LucideIcons.arrowLeft,
                   tooltip: 'Volver',
-                  onPressed: () => context.canPop() ? context.pop() : Navigator.of(context).maybePop(),
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : Navigator.of(context).maybePop(),
                 )
               else
                 const BrandMark(),
@@ -52,17 +55,29 @@ class AgroControlAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('AgroControl', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                    Text(section, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      'AgroControl',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      section,
+                      style: text.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
               const _SyncPill(),
               const SizedBox(width: 6),
               GlassCircleButton(
-                icon: palette.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                icon: palette.isDark ? LucideIcons.sun : LucideIcons.moon,
                 tooltip: palette.isDark ? 'Modo claro' : 'Modo oscuro',
-                onPressed: () => ref.read(themeModeProvider.notifier).toggle(palette.brightness),
+                onPressed: () => ref
+                    .read(themeModeProvider.notifier)
+                    .toggle(palette.brightness),
               ),
               if (showProfile) ...[
                 const SizedBox(width: 6),
@@ -72,10 +87,16 @@ class AgroControlAppBar extends ConsumerWidget implements PreferredSizeWidget {
                     width: 36,
                     height: 36,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: AppColors.ctaGradient, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.ctaGradient,
+                      shape: BoxShape.circle,
+                    ),
                     child: Text(
                       initials,
-                      style: text.labelSmall?.copyWith(color: AppColors.onAccent, fontWeight: FontWeight.w800),
+                      style: text.labelSmall?.copyWith(
+                        color: AppColors.onAccent,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -113,7 +134,11 @@ class BrandMark extends StatelessWidget {
           color: AppColors.background,
           borderRadius: BorderRadius.circular(size * 0.32),
         ),
-        child: Icon(Icons.eco_rounded, color: AppColors.accent, size: size * 0.5),
+        child: Icon(
+          Icons.eco_rounded, // logo de la marca: relleno
+          color: AppColors.accent,
+          size: size * 0.5,
+        ),
       ),
     );
   }
@@ -137,12 +162,16 @@ class _SyncPillState extends ConsumerState<_SyncPill> {
     try {
       final manager = ref.read(syncManagerProvider);
       final resultado = await manager.sincronizarTodo();
-      messenger.showSnackBar(SnackBar(
-        content: Text(resultado.mensaje),
-        duration: Duration(seconds: resultado.todoBien ? 3 : 6),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(resultado.mensaje),
+          duration: Duration(seconds: resultado.todoBien ? 3 : 6),
+        ),
+      );
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('Sin conexión: se sincronizará luego')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Sin conexión: se sincronizará luego')),
+      );
     } finally {
       if (mounted) setState(() => _syncing = false);
     }
@@ -167,17 +196,34 @@ class _SyncPillState extends ConsumerState<_SyncPill> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (_syncing)
-                  SizedBox(width: 10, height: 10, child: CircularProgressIndicator(strokeWidth: 1.6, color: color))
+                  SizedBox(
+                    width: 10,
+                    height: 10,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.6,
+                      color: color,
+                    ),
+                  )
                 else
-                  Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                 const SizedBox(width: 6),
                 Text(
                   pending == 0 ? 'Al día' : '$pending',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 if (pending > 0) ...[
                   const SizedBox(width: 2),
-                  Icon(Icons.cloud_upload_outlined, size: 13, color: color),
+                  Icon(LucideIcons.cloudUpload, size: 13, color: color),
                 ],
               ],
             ),

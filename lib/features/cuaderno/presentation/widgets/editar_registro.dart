@@ -8,6 +8,7 @@ import '../../../cosechas/domain/entities/cosecha.dart';
 import '../../../cosechas/presentation/screens/despacho_screen.dart';
 import 'expense_sheet.dart' show expenseCategories, expenseStages;
 import 'record_sheets.dart' show incomeConcepts, incidentTypes;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pulsación larga sobre un registro del cuaderno: corregirlo o eliminarlo.
 /// Los despachos y ventas se corrigen desde su detalle.
@@ -29,19 +30,19 @@ Future<void> mostrarOpcionesRegistro(BuildContext context, WidgetRef ref, Histor
           ),
           if (esCosecha)
             ListTile(
-              leading: const Icon(Icons.local_shipping_outlined),
+              leading: const Icon(LucideIcons.truck),
               title: const Text('Ver y corregir la venta'),
               onTap: () => Navigator.of(ctx).pop('despacho'),
             )
           else ...[
             ListTile(
-              leading: const Icon(Icons.edit_outlined),
+              leading: const Icon(LucideIcons.pencil),
               title: const Text('Editar'),
               subtitle: const Text('Corregir monto, fecha o detalle'),
               onTap: () => Navigator.of(ctx).pop('editar'),
             ),
             ListTile(
-              leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+              leading: Icon(LucideIcons.trash2, color: AppColors.error),
               title: Text('Eliminar', style: TextStyle(color: AppColors.error)),
               onTap: () => Navigator.of(ctx).pop('eliminar'),
             ),
@@ -162,10 +163,10 @@ class _EditarMovimientoState extends ConsumerState<_EditarMovimiento> {
     // Si la categoría guardada no está en la lista (texto antiguo), se muestra igual.
     final opciones = categorias.any((c) => c.$1 == _categoria) || _categoria.isEmpty
         ? categorias
-        : [( _categoria, _categoria, Icons.label_outline_rounded), ...categorias];
+        : [( _categoria, _categoria, LucideIcons.tag), ...categorias];
     final estados = _gasto
-        ? const [('pagado', 'Pagado', Icons.check_circle_outline_rounded), ('por_pagar', 'Debo (fiado)', Icons.pending_actions_rounded)]
-        : const [('pagado', 'Cobrado', Icons.check_circle_outline_rounded), ('por_cobrar', 'Me deben', Icons.schedule_rounded)];
+        ? const [('pagado', 'Pagado', LucideIcons.circleCheck), ('por_pagar', 'Debo (fiado)', LucideIcons.clockAlert)]
+        : const [('pagado', 'Cobrado', LucideIcons.circleCheck), ('por_cobrar', 'Me deben', LucideIcons.clock)];
 
     return RecordSheetScaffold(
       title: _gasto ? 'Editar gasto' : 'Editar ingreso',
@@ -303,7 +304,7 @@ class _EditarIncidenciaState extends ConsumerState<_EditarIncidencia> {
 
   @override
   Widget build(BuildContext context) {
-    final tipos = incidentTypes.any((t) => t.$1 == _tipo) ? incidentTypes : [(_tipo, _tipo, Icons.warning_amber_rounded), ...incidentTypes];
+    final tipos = incidentTypes.any((t) => t.$1 == _tipo) ? incidentTypes : [(_tipo, _tipo, LucideIcons.triangleAlert), ...incidentTypes];
     return RecordSheetScaffold(
       title: 'Editar incidencia',
       subtitle: 'Corrige el tipo, la severidad o la nota',
@@ -317,9 +318,9 @@ class _EditarIncidenciaState extends ConsumerState<_EditarIncidencia> {
         const StepTitle(number: 2, title: 'Severidad'),
         OptionTiles<String>(
           options: const [
-            ('baja', 'Baja', Icons.signal_cellular_alt_1_bar_rounded),
-            ('media', 'Media', Icons.signal_cellular_alt_2_bar_rounded),
-            ('alta', 'Alta', Icons.signal_cellular_alt_rounded),
+            ('baja', 'Baja', LucideIcons.signalLow),
+            ('media', 'Media', LucideIcons.signalMedium),
+            ('alta', 'Alta', LucideIcons.signal),
           ],
           selected: _severidad,
           onSelected: (v) => setState(() => _severidad = v),

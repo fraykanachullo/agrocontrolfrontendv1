@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Campo con etiqueta arriba e icono a la izquierda.
 class AuthField extends StatelessWidget {
@@ -53,7 +54,7 @@ class AuthField extends StatelessWidget {
                 : IconButton(
                     tooltip: obscure ? 'Mostrar' : 'Ocultar',
                     onPressed: onToggleObscure,
-                    icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    icon: Icon(obscure ? LucideIcons.eye : LucideIcons.eyeOff),
                   ),
           ),
         ),

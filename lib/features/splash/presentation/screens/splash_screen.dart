@@ -7,6 +7,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/glass.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pantalla de arranque: abre la base local, verifica la sesión y decide
 /// a dónde ir. Los mensajes de progreso reflejan esos pasos reales.
@@ -73,7 +74,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: _Pill(icon: Icons.cloud_off_rounded, label: 'Funciona sin internet'),
+                  child: _Pill(icon: LucideIcons.cloudOff, label: 'Funciona sin internet'),
                 ),
                 const Spacer(),
                 const AppEmblem(size: 112),
@@ -97,7 +98,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                 const SizedBox(height: 6),
                 Text('Tu campaña, en números', style: text.titleMedium?.copyWith(color: AppColors.textMuted)),
                 const SizedBox(height: 18),
-                _Pill(icon: Icons.verified_outlined, label: 'Cuaderno de campo digital'),
+                _Pill(icon: LucideIcons.badgeCheck, label: 'Cuaderno de campo digital'),
                 const Spacer(),
                 GlassCard(
                   radius: 20,
