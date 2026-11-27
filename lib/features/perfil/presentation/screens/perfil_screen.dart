@@ -113,11 +113,10 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
     setState(() => _syncing = true);
     try {
       final manager = ref.read(syncManagerProvider);
-      await manager.syncPending();
-      final respondio = await manager.pullRemoteChanges();
-      await manager.refreshPendingCount();
+      final resultado = await manager.sincronizarTodo();
       messenger.showSnackBar(SnackBar(
-        content: Text(respondio ? 'Sincronizado' : 'Sin conexión con el servidor: se subirá luego'),
+        content: Text(resultado.mensaje),
+        duration: Duration(seconds: resultado.todoBien ? 3 : 6),
       ));
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('Sin conexión: se sincronizará luego')));

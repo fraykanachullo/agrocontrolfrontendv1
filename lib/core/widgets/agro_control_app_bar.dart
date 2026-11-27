@@ -136,9 +136,11 @@ class _SyncPillState extends ConsumerState<_SyncPill> {
     setState(() => _syncing = true);
     try {
       final manager = ref.read(syncManagerProvider);
-      await manager.syncPending();
-      await manager.pullRemoteChanges();
-      messenger.showSnackBar(const SnackBar(content: Text('Sincronización completada')));
+      final resultado = await manager.sincronizarTodo();
+      messenger.showSnackBar(SnackBar(
+        content: Text(resultado.mensaje),
+        duration: Duration(seconds: resultado.todoBien ? 3 : 6),
+      ));
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('Sin conexión: se sincronizará luego')));
     } finally {

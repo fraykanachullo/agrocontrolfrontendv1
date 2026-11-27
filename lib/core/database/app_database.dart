@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'dart:math';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../../features/auth/data/huella_clave.dart';
@@ -9,7 +10,7 @@ class AppDatabase {
   static Database? _database;
 
   static const nombreArchivo = 'agrocontrol.db';
-  static const version = 13;
+  static const version = 14;
 
   static Future<Database> get database async {
     if (_database != null) return _database!;
@@ -90,6 +91,9 @@ class AppDatabase {
     }
     if (oldVersion < 13) {
       await _addIdRemoto(db);
+    }
+    if (oldVersion < 14) {
+      await reconstruirColaDeAltas(db);
     }
   }
 
@@ -185,6 +189,121 @@ class AppDatabase {
         await db.execute('ALTER TABLE cosechas ADD COLUMN $col');
       } catch (_) {}
     }
+  }
+
+  /// v14: antes de la v13 la cola guardaba cada alta con un uuid distinto al
+  /// del registro, y al sincronizar se habría duplicado todo. Se rehacen las
+  /// altas pendientes a partir de los registros que aún no subieron, con su
+  /// uuid correcto. Las liquidaciones ya encoladas se conservan.
+  @visibleForTesting
+  static Future<void> reconstruirColaDeAltas(DatabaseExecutor db) async {
+    await db.delete('sync_queue', where: "operacion != 'liquidar'");
+    final liquidaciones = await db.query('sync_queue');
+    for (final op in liquidaciones) {
+      final cosecha = (jsonDecode(op['datos'] as String) as Map)['cosecha_uuid'];
+      if (cosecha != null) await db.update('sync_queue', {'uuid_local': cosecha}, where: 'id = ?', whereArgs: [op['id']]);
+    }
+
+    final ahora = DateTime.now();
+    var orden = 0;
+    Future<String> uuidDe(String tabla, Map<String, Object?> fila) async {
+      final actual = fila['uuid_local'] as String?;
+      if (actual != null && actual.isNotEmpty) return actual;
+      final nuevo = _uuidV4();
+      await db.update(tabla, {'uuid_local': nuevo}, where: 'id = ?', whereArgs: [fila['id']]);
+      return nuevo;
+    }
+
+    Future<void> encolar(String tabla, String uuid, Map<String, Object?> datos) => db.insert('sync_queue', {
+          'uuid_local': uuid,
+          'tabla': tabla,
+          'operacion': 'create',
+          'datos': jsonEncode(datos),
+          'intentos': 0,
+          // Las altas van antes que las liquidaciones ya encoladas.
+          'created_at': ahora.subtract(Duration(days: 365, seconds: -orden++)).toIso8601String(),
+        });
+
+    final uuidCampana = <Object?, String>{};
+    for (final c in await db.query('campanas')) {
+      final uuid = await uuidDe('campanas', c);
+      uuidCampana[c['id']] = uuid;
+      if (c['is_synced'] == 1) continue;
+      await encolar('campanas', uuid, {
+        'nombre': c['nombre'],
+        'cultivo': c['cultivo'],
+        'extension': c['extension'],
+        'tipo_extension': c['tipo_extension'],
+        'latitud': c['latitud'],
+        'longitud': c['longitud'],
+        'estado': c['estado'],
+        'fecha_inicio': c['fecha_inicio'],
+        'fecha_cierre': c['fecha_cierre'],
+      });
+    }
+
+    for (final a in await db.query('actividades', where: 'COALESCE(is_synced, 0) = 0')) {
+      await encolar('actividades', await uuidDe('actividades', a), {
+        'campana_id': a['campana_id'],
+        'campana_uuid': uuidCampana[a['campana_id']],
+        'descripcion': a['descripcion'],
+        'fecha': a['fecha'],
+      });
+    }
+
+    for (final t in await db.query('transacciones', where: 'COALESCE(is_synced, 0) = 0')) {
+      await encolar('transacciones', await uuidDe('transacciones', t), {
+        'campana_id': t['campana_id'],
+        'campana_uuid': uuidCampana[t['campana_id']],
+        'tipo': t['tipo'],
+        'categoria': t['categoria'],
+        'monto': t['monto'],
+        'descripcion': t['descripcion'],
+        'fecha': t['fecha'],
+        'estado_pago': t['estado_pago'],
+        'etapa': t['etapa'],
+      });
+    }
+
+    for (final k in await db.query('cosechas', where: 'COALESCE(is_synced, 0) = 0')) {
+      final detalles = await db.query('cosecha_detalles', where: 'cosecha_id = ?', whereArgs: [k['id']]);
+      await encolar('cosechas', await uuidDe('cosechas', k), {
+        'campana_id': k['campana_id'],
+        'campana_uuid': uuidCampana[k['campana_id']],
+        'tipo_venta': k['tipo_venta'],
+        'modo_cosecha': k['modo_cosecha'],
+        'tipo_calculo_venta': k['tipo_calculo_venta'],
+        'unidad_empaque': k['unidad_empaque'],
+        'total_bultos': k['total_bultos'],
+        'peso_total_kg': k['peso_total_kg'],
+        'cantidad_unidades': k['cantidad_unidades'],
+        'conductor': k['conductor'],
+        'mercado_destino': k['mercado_destino'],
+        'fecha_envio': k['fecha_envio'],
+        'detalles': [
+          for (final d in detalles)
+            {
+              'categoria': d['categoria'],
+              'simbolo': d['simbolo'],
+              'posicion_fila': d['posicion_fila'],
+              'cantidad_bultos': d['cantidad_bultos'],
+              'peso_promedio_bulto_kg': d['peso_promedio_bulto_kg'],
+              'peso_kg': d['peso_kg'],
+              'uuid_local': await uuidDe('cosecha_detalles', d),
+            },
+        ],
+      });
+    }
+  }
+
+  /// uuid v4 sin depender de la cola (la base no importa servicios).
+  static String _uuidV4() {
+    final r = Random.secure();
+    final b = List<int>.generate(16, (_) => r.nextInt(256));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
   }
 
   /// v13: id que el servidor le dio a cada registro. El id local nunca se
