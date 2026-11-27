@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
@@ -15,22 +18,23 @@ class AgroBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppColors.palette;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: p.background),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          // Los degradados radiales se miden con el lado corto; se estiran a lo
-          // alto para que el halo y el viñeteado sigan la forma de la pantalla.
-          final alto = box.maxWidth > 0 && box.maxHeight.isFinite ? box.maxHeight / box.maxWidth : 1.0;
-          final capas = p.isDark ? _capasOscuras(alto) : _capasClaras(alto);
-          return Stack(
-            children: [
-              for (final g in capas) Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: g))),
-              child,
-            ],
-          );
-        },
-      ),
+    return Stack(
+      children: [
+        // Se pinta una sola vez en su propia capa: cambiar de pestaña o hacer
+        // scroll no vuelve a dibujar los degradados.
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _HaloPainter(
+                oscuro: p.isDark,
+                fondo: p.background,
+                escala: MediaQuery.devicePixelRatioOf(context),
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
     );
   }
 
@@ -76,6 +80,67 @@ class AgroBackground extends StatelessWidget {
       ];
 }
 
+/// Pinta el fondo desde una imagen hecha una sola vez por tamaño y modo.
+/// Los degradados de pantalla completa son caros de calcular en cada cuadro
+/// (en un Huawei de gama media se llevaban casi 30 ms por cuadro al cambiar de
+/// pestaña); una imagen ya hecha se dibuja casi gratis.
+class _HaloPainter extends CustomPainter {
+  final bool oscuro;
+  final Color fondo;
+  final double escala;
+  const _HaloPainter({required this.oscuro, required this.fondo, required this.escala});
+
+  static ui.Image? _imagen;
+  static Object? _clave;
+
+  static void _pintarCapas(Canvas canvas, Size size, bool oscuro, Color fondo) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = fondo);
+    if (size.width <= 0) return;
+    // Los degradados radiales se miden con el lado corto; se estiran a lo alto
+    // para que el halo y el viñeteado sigan la forma de la pantalla.
+    final alto = size.height / size.width;
+    final capas = oscuro ? AgroBackground._capasOscuras(alto) : AgroBackground._capasClaras(alto);
+    for (final g in capas) {
+      canvas.drawRect(rect, Paint()..shader = g.createShader(rect));
+    }
+  }
+
+  ui.Image _imagenPara(Size size) {
+    final clave = (size, oscuro, fondo, escala);
+    if (_imagen != null && _clave == clave) return _imagen!;
+    // Media resolución basta: es un degradado suave y ocupa la cuarta parte de memoria.
+    final f = escala / 2;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(f);
+    _pintarCapas(canvas, size, oscuro, fondo);
+    final imagen = recorder.endRecording().toImageSync(
+      math.max(1, (size.width * f).ceil()),
+      math.max(1, (size.height * f).ceil()),
+    );
+    _imagen?.dispose();
+    _imagen = imagen;
+    _clave = clave;
+    return imagen;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final imagen = _imagenPara(size);
+    paintImage(
+      canvas: canvas,
+      rect: Offset.zero & size,
+      image: imagen,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.medium,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HaloPainter old) => old.oscuro != oscuro || old.fondo != fondo || old.escala != escala;
+}
+
 /// Estira un degradado a lo alto desde el centro de la caja.
 class _Estirar extends GradientTransform {
   final double factor;
@@ -113,6 +178,7 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
+    final sombra = highlight ? AppColors.palette.highlightShadow : AppColors.palette.cardShadow;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: AppColors.cardGradient,
@@ -120,14 +186,17 @@ class GlassCard extends StatelessWidget {
         border: Border.all(
           color: highlight ? AppColors.cardBorderStrong : AppColors.cardBorder,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: highlight ? AppColors.palette.highlightShadow : AppColors.palette.cardShadow,
-            blurRadius: highlight ? 30 : 20,
-            spreadRadius: highlight ? -10 : -8,
-            offset: Offset(0, highlight ? 10 : 6),
-          ),
-        ],
+        // Una sombra difusa se recalcula en cada cuadro: solo se dibuja si se ve.
+        boxShadow: sombra.a == 0
+            ? null
+            : [
+                BoxShadow(
+                  color: sombra,
+                  blurRadius: highlight ? 18 : 14,
+                  spreadRadius: highlight ? -8 : -6,
+                  offset: Offset(0, highlight ? 8 : 5),
+                ),
+              ],
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -234,7 +303,7 @@ class AgroActionButton extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: AppColors.palette.ctaGlow,
-                  blurRadius: 25,
+                  blurRadius: 16,
                   spreadRadius: -4,
                 ),
               ]

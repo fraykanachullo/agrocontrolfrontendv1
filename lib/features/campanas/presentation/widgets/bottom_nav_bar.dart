@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -19,11 +18,36 @@ class BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      _NavItem(Icons.home_outlined, Icons.home_rounded, 'Inicio', () => context.go('/c/$campaignId/inicio')),
-      _NavItem(Icons.menu_book_outlined, Icons.menu_book, 'Cuaderno', () => context.go('/c/$campaignId/cuaderno')),
-      _NavItem(Icons.local_shipping_outlined, Icons.local_shipping, 'Cosechas', () => context.go('/c/$campaignId/cosechas')),
-      _NavItem(Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Resumen', () => context.go('/c/$campaignId/resumen')),
-      _NavItem(Icons.manage_accounts_outlined, Icons.manage_accounts, 'Perfil', () => context.push('/perfil')),
+      _NavItem(
+        Icons.home_outlined,
+        Icons.home_rounded,
+        'Inicio',
+        () => context.go('/c/$campaignId/inicio'),
+      ),
+      _NavItem(
+        Icons.menu_book_outlined,
+        Icons.menu_book,
+        'Cuaderno',
+        () => context.go('/c/$campaignId/cuaderno'),
+      ),
+      _NavItem(
+        Icons.local_shipping_outlined,
+        Icons.local_shipping,
+        'Cosechas',
+        () => context.go('/c/$campaignId/cosechas'),
+      ),
+      _NavItem(
+        Icons.account_balance_wallet_outlined,
+        Icons.account_balance_wallet,
+        'Resumen',
+        () => context.go('/c/$campaignId/resumen'),
+      ),
+      _NavItem(
+        Icons.manage_accounts_outlined,
+        Icons.manage_accounts,
+        'Perfil',
+        () => context.push('/perfil'),
+      ),
     ];
     final palette = AppColors.palette;
 
@@ -35,7 +59,7 @@ class BottomNavBar extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: palette.highlightShadow,
-              blurRadius: 40,
+              blurRadius: 18,
               spreadRadius: -8,
               offset: const Offset(0, 16),
             ),
@@ -43,22 +67,26 @@ class BottomNavBar extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(999),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              height: 68,
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-              decoration: BoxDecoration(
-                color: palette.navBackground,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: palette.cardBorder),
-              ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(child: _NavButton(item: items[i], selected: i == selectedIndex)),
-                ],
-              ),
+          // Sin desenfoque de fondo: recalcularlo en cada cuadro trababa el
+          // cambio de pestaña en teléfonos de gama media, y la barra ya es casi opaca.
+          child: Container(
+            height: 68,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            decoration: BoxDecoration(
+              color: palette.navBackground,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: palette.cardBorder),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _NavButton(
+                      item: items[i],
+                      selected: i == selectedIndex,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -98,23 +126,29 @@ class _NavButton extends StatelessWidget {
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
-            color: selected ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
+            color: selected
+                ? AppColors.accent.withValues(alpha: 0.12)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(selected ? item.activeIcon : item.icon, size: 22, color: color),
+              Icon(
+                selected ? item.activeIcon : item.icon,
+                size: 22,
+                color: color,
+              ),
               const SizedBox(height: 2),
               Text(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: color,
-                      fontSize: 10.5,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                    ),
+                  color: color,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                ),
               ),
             ],
           ),

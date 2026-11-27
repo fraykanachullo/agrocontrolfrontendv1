@@ -35,6 +35,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Skia en vez de Impeller: en un Huawei NTN-LX3 Impeller tardaba ~29 ms
+             por cuadro al cambiar de pestaña (se veía trabado) y Skia ~6 ms. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

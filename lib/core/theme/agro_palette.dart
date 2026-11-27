@@ -170,7 +170,7 @@ class AgroPalette {
     warning: Color(0xFFFBBF24),
     info: Color(0xFF7DD3FC),
     track: Color(0x66000000),
-    navBackground: Color(0xE6081610),
+    navBackground: Color(0xFF081610), // opaca: sin desenfoque de fondo
     sheet: Color(0xFF13241C),
     chartIngreso: Color(0xFF10A37F),
     chartGasto: Color(0xFFE0702F),
@@ -252,7 +252,7 @@ class AgroPalette {
     warning: Color(0xFFD97706),
     info: Color(0xFF2563EB),
     track: Color(0xFFDEE8DE),
-    navBackground: Color(0xD1FFFFFF),
+    navBackground: Color(0xFFFFFFFF), // opaca: sin desenfoque de fondo
     sheet: Color(0xFFF2F6F2),
     chartIngreso: Color(0xFF047857),
     chartGasto: Color(0xFFC2410C),
