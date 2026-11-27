@@ -229,6 +229,22 @@ void main() {
     expect(op.intentos, 0);
   });
 
+  test('cuenta suspendida (403) avisa y no gasta intentos', () async {
+    await encolar('campanas', 'c-1');
+    final r = await manager((_) => _json(403, {'success': false, 'cuenta_suspendida': true})).sincronizarTodo();
+
+    expect(r.falla, FallaSync.cuentaSuspendida);
+    expect(r.mensaje, contains('suspendida'));
+    final [op] = await SyncQueueService().getPending();
+    expect(op.intentos, 0);
+  });
+
+  test('un 403 que no es suspensión es un error del servidor', () async {
+    await encolar('campanas', 'c-1');
+    final r = await manager((_) => _json(403, {'message': 'No tienes permiso'})).sincronizarTodo();
+    expect(r.falla, FallaSync.servidor);
+  });
+
   test('sin internet no llama al servidor', () async {
     await encolar('campanas', 'c-1');
     var llamadas = 0;

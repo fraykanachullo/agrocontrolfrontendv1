@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import '../network/cuenta_suspendida.dart';
 import '../network/connectivity_service.dart';
 import '../network/dio_client.dart';
 import '../network/api_endpoints.dart';
@@ -10,7 +11,7 @@ import 'sync_queue_service.dart';
 enum SyncStatus { idle, syncing, error }
 
 /// Por qué no subió todo. `ninguna` = el servidor respondió.
-enum FallaSync { ninguna, enCurso, sinConexion, sinSesion, servidor }
+enum FallaSync { ninguna, enCurso, sinConexion, sinSesion, cuentaSuspendida, servidor }
 
 /// Resultado de una sincronización, para decirle al agricultor qué pasó.
 class ResultadoSync {
@@ -40,6 +41,8 @@ class ResultadoSync {
         return 'Sin internet: tus datos siguen en el teléfono y se subirán luego';
       case FallaSync.sinSesion:
         return 'Tu sesión en el servidor venció. Cierra sesión y vuelve a entrar con internet para subir tus datos';
+      case FallaSync.cuentaSuspendida:
+        return mensajeCuentaSuspendida;
       case FallaSync.servidor:
         return 'El servidor no respondió: tus datos siguen en el teléfono y se reintentará luego';
       case FallaSync.ninguna:
@@ -60,6 +63,7 @@ class ResultadoSync {
 
 /// Clasifica un error de red: 401 es sesión vencida; sin respuesta es sin conexión.
 FallaSync fallaDeError(Object e) {
+  if (esCuentaSuspendida(e)) return FallaSync.cuentaSuspendida;
   if (e is DioException) {
     final codigo = e.response?.statusCode;
     if (codigo == 401) return FallaSync.sinSesion;
@@ -184,7 +188,7 @@ class SyncManager {
       return (subidos: confirmados.length, rechazados: rechazados.length, falla: FallaSync.ninguna);
     } catch (e) {
       final falla = fallaDeError(e);
-      if (falla != FallaSync.sinSesion) {
+      if (falla != FallaSync.sinSesion && falla != FallaSync.cuentaSuspendida) {
         for (final op in operations.where((o) => o.id != null)) {
           await _queueService.incrementAttempts(op.id!);
         }

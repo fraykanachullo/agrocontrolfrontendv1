@@ -1,3 +1,5 @@
+import '../../../../core/errors/exceptions.dart';
+import '../../../../core/network/cuenta_suspendida.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../datasources/auth_local_datasource.dart';
 import '../models/user_model.dart';
@@ -19,7 +21,9 @@ class AuthRepositoryImpl implements AuthRepository {
       await _local.saveUser(response.user);
       await _local.saveUserToDb(response.user, password: password);
       return response.user;
-    } catch (_) {
+    } catch (e) {
+      // Cuenta suspendida desde el panel: se avisa en vez de entrar sin conexión.
+      if (esCuentaSuspendida(e)) throw const ServerException(message: mensajeCuentaSuspendida, statusCode: 403);
       // Fallback to offline login
       final user = await _local.loginOffline(email, password);
       if (user != null) {

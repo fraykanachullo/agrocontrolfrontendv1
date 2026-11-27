@@ -1,7 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../config/app_config.dart';
 import '../errors/exceptions.dart';
+
+/// Versión de la app ("1.0.0+3"); se lee una sola vez.
+Future<String>? _version;
+Future<String> _versionApp() => _version ??= PackageInfo.fromPlatform()
+    .then((i) => '${i.version}+${i.buildNumber}')
+    .catchError((_) => 'desconocida');
 
 class DioClient {
   late final Dio _dio;
@@ -121,6 +128,8 @@ class _AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    // El panel de administración ve qué versión usa cada teléfono.
+    options.headers['X-App-Version'] = await _versionApp();
     if (_isAuthRoute(options.path)) {
       return handler.next(options);
     }
