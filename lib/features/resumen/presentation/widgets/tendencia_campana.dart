@@ -415,7 +415,7 @@ class _GraficoCampanas extends StatelessWidget {
     final intervalo = _Grafico._intervaloLimpio((maxY - minY) / 5);
     minY = (minY / intervalo).floor() * intervalo;
     maxY = (maxY / intervalo).ceil() * intervalo;
-    final borde = AppColors.palette.cardTop;
+    final borde = AppColors.palette.cardTop.withValues(alpha: 1);
     bool apagada(_Curva c) => resaltada != null && resaltada != c.campana.id;
 
     return LineChart(
@@ -832,7 +832,7 @@ class _Grafico extends StatelessWidget {
     final intervalo = _intervaloLimpio((maxY - minY) / 5);
     minY = (minY / intervalo).floor() * intervalo;
     maxY = (maxY / intervalo).ceil() * intervalo;
-    final borde = AppColors.palette.cardTop;
+    final borde = AppColors.palette.cardTop.withValues(alpha: 1);
     // Con muchos días la línea se adelgaza un poco para que no se empaste.
     final grosor = puntos.length > 45 ? 2.0 : 3.0;
 

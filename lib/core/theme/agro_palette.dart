@@ -147,12 +147,12 @@ class AgroPalette {
       surfaceTint: Colors.transparent,
     ),
     background: Color(0xFF010A06),
-    // Brillo esmeralda arriba a la derecha y bruma verde a la izquierda:
-    // dan profundidad sin aclarar el fondo.
+    // El halo del fondo lo dibuja AgroBackground (centro verde, bordes negros).
     glowA: Color(0x4014B886),
     glowB: Color(0x99082A1E),
-    cardTop: Color(0xFF0F2018),
-    cardBottom: Color(0xFF07150F),
+    // Tarjetas semitransparentes: el halo verde del fondo se ve a través.
+    cardTop: Color(0x9E0F2018),
+    cardBottom: Color(0xB307150F),
     cardBorder: Color(0x14FFFFFF),
     cardBorderStrong: Color(0x3320E3B2),
     cardShadow: Colors.transparent,

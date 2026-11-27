@@ -1,58 +1,93 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
-/// Fondo con los halos de luz del diseño (según el modo activo).
+/// Fondo de la app. En oscuro: un halo verde en el centro que se apaga hasta
+/// casi negro en los bordes (igual que el panel de administración). En claro:
+/// un halo menta suave en el centro.
 class AgroBackground extends StatelessWidget {
   final Widget child;
 
   const AgroBackground({super.key, required this.child});
+
+  /// Centro del halo: un poco arriba de la mitad, donde está el contenido.
+  static const _centro = Alignment(0, -0.15);
 
   @override
   Widget build(BuildContext context) {
     final p = AppColors.palette;
     return DecoratedBox(
       decoration: BoxDecoration(color: p.background),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0.75, -0.8),
-                  radius: 1.3,
-                  colors: [p.glowA, p.glowA.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(-0.7, 0),
-                  radius: 1.2,
-                  colors: [p.glowB, p.glowB.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ),
-          // Modo oscuro: viñeteado abajo para dar profundidad.
-          if (p.isDark)
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.center,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.black.withValues(alpha: 0), Colors.black.withValues(alpha: 0.45)],
-                  ),
-                ),
-              ),
-            ),
-          child,
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Los degradados radiales se miden con el lado corto; se estiran a lo
+          // alto para que el halo y el viñeteado sigan la forma de la pantalla.
+          final alto = box.maxWidth > 0 && box.maxHeight.isFinite ? box.maxHeight / box.maxWidth : 1.0;
+          final capas = p.isDark ? _capasOscuras(alto) : _capasClaras(alto);
+          return Stack(
+            children: [
+              for (final g in capas) Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: g))),
+              child,
+            ],
+          );
+        },
       ),
     );
+  }
+
+  static List<Gradient> _capasOscuras(double alto) {
+    final estirar = _Estirar(alto.clamp(1.0, 1.6));
+    return [
+      // Verde muy oscuro y amplio: da el tono general.
+      RadialGradient(
+        center: _centro,
+        radius: 0.95,
+        transform: estirar,
+        colors: const [Color(0x8C042A23), Color(0x00042A23)],
+      ),
+      // Verde medio.
+      const RadialGradient(
+        center: _centro,
+        radius: 0.75,
+        colors: [Color(0x420B8F70), Color(0x000B8F70)],
+      ),
+      // Núcleo menta.
+      const RadialGradient(
+        center: _centro,
+        radius: 0.45,
+        colors: [Color(0x3820E3B2), Color(0x0020E3B2)],
+      ),
+      // Bordes casi negros.
+      RadialGradient(
+        radius: 0.72,
+        transform: _Estirar(alto),
+        stops: const [0.5, 1.0],
+        colors: const [Color(0x00000000), Color(0xC7000000)],
+      ),
+    ];
+  }
+
+  static List<Gradient> _capasClaras(double alto) => [
+        RadialGradient(
+          center: _centro,
+          radius: 0.8,
+          transform: _Estirar(alto.clamp(1.0, 1.4)),
+          colors: const [Color(0x666EE7B7), Color(0x006EE7B7)],
+        ),
+      ];
+}
+
+/// Estira un degradado a lo alto desde el centro de la caja.
+class _Estirar extends GradientTransform {
+  final double factor;
+  const _Estirar(this.factor);
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final c = bounds.center;
+    return Matrix4.identity()
+      ..translateByDouble(c.dx, c.dy, 0, 1)
+      ..scaleByDouble(1, factor, 1, 1)
+      ..translateByDouble(-c.dx, -c.dy, 0, 1);
   }
 }
 
