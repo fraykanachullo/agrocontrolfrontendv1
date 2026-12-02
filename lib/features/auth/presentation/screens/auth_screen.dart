@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_mode_provider.dart';
@@ -103,6 +104,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       duration: const Duration(milliseconds: 220),
                       child: _register ? _registerForm(loading) : _loginForm(loading),
                     ),
+                    if (AppConfig.googleClientId.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: AppColors.cardBorder)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('o', style: text.bodySmall),
+                          ),
+                          Expanded(child: Divider(color: AppColors.cardBorder)),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: AgroActionButton(
+                          label: 'Continuar con Google',
+                          icon: LucideIcons.mail,
+                          height: 52,
+                          onPressed: loading ? () {} : () => ref.read(authProvider.notifier).loginGoogle(),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

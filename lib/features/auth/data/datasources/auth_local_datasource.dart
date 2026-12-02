@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/exceptions.dart';
 import '../huella_clave.dart';
 import '../models/user_model.dart';
 
@@ -43,6 +44,26 @@ class AuthLocalDatasource {
   Future<void> clearAll() async {
     await clearToken();
     await clearUser();
+  }
+
+  // ── Dueño de los datos del teléfono ──
+
+  static const _duenoKey = 'dueno_datos';
+
+  Future<void> guardarDueno(String email) => _storage.write(key: _duenoKey, value: email.trim().toLowerCase());
+
+  /// Los datos locales no se separan por cuenta: si otra persona entrara en
+  /// este teléfono, vería lo del dueño y lo subiría a su propia cuenta.
+  Future<void> asegurarDueno(String email) async {
+    final dueno = await _storage.read(key: _duenoKey);
+    if (dueno == null || dueno == email.trim().toLowerCase()) return;
+    final db = await AppDatabase.database;
+    final campanas = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM campanas')) ?? 0;
+    if (campanas == 0) return;
+    throw ServerException(
+      message: 'En este teléfono están los datos de $dueno. Entra con esa cuenta, o borra los datos de la app '
+          '(después de guardar un respaldo) para usar otra.',
+    );
   }
 
   // ── SQLite-backed methods ──

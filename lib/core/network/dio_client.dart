@@ -162,6 +162,7 @@ class _AuthInterceptor extends Interceptor {
 
   bool _isAuthRoute(String path) {
     return path.contains('/auth/login') ||
+        path.contains('/auth/google') ||
         path.contains('/auth/register') ||
         path.contains('/auth/forgot-password') ||
         path.contains('/auth/reset-password');

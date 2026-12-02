@@ -1,7 +1,10 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../config/app_config.dart';
+import '../backup/respaldo_nube.dart';
 import '../network/dio_client.dart';
 import '../network/connectivity_service.dart';
 import '../errors/exceptions.dart';
@@ -135,6 +138,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final RegisterUseCase _registerUseCase;
   final ForgotPasswordUseCase _forgotPasswordUseCase;
   final ResetPasswordUseCase _resetPasswordUseCase;
+  final AuthRepository _repository;
 
   AuthNotifier(
     this._loginUseCase,
@@ -143,7 +147,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
     this._registerUseCase,
     this._forgotPasswordUseCase,
     this._resetPasswordUseCase,
+    this._repository,
   ) : super(AuthState.initial());
+
+  /// Ingresar (o crear la cuenta) con Google. Necesita internet.
+  Future<void> loginGoogle() async {
+    state = AuthState.loading();
+    try {
+      final google = GoogleSignIn.instance;
+      await (_googleListo ??= google.initialize(serverClientId: AppConfig.googleClientId));
+      final cuenta = await google.authenticate();
+      final token = cuenta.authentication.idToken;
+      if (token == null) throw const ServerException(message: 'Google no entregó el acceso. Inténtalo de nuevo.');
+      try {
+        state = AuthState.authenticated(await _repository.loginGoogle(token, cuenta.email));
+      } catch (_) {
+        // Que la próxima vez pueda elegir otra cuenta.
+        await google.signOut();
+        rethrow;
+      }
+    } on GoogleSignInException catch (e) {
+      _googleListo = null;
+      state = e.code == GoogleSignInExceptionCode.canceled
+          ? AuthState.unauthenticated()
+          : AuthState.error('No se pudo ingresar con Google. Revisa tu internet o usa tu correo.');
+    } catch (e) {
+      state = AuthState.error(mapError(e));
+    }
+  }
+
+  Future<void>? _googleListo;
 
   Future<void> login(String email, String password) async {
     state = AuthState.loading();
@@ -243,6 +276,7 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     ref.watch(registerUseCaseProvider),
     ref.watch(forgotPasswordUseCaseProvider),
     ref.watch(resetPasswordUseCaseProvider),
+    ref.watch(authRepositoryProvider),
   );
 });
 
@@ -1251,7 +1285,10 @@ final syncManagerProvider = Provider<SyncManager>((ref) {
     ref.watch(syncQueueServiceProvider),
     ref.watch(dioClientProvider),
     ref.watch(connectivityServiceProvider),
-    onServerOk: (t) => ref.read(ultimaSyncProvider.notifier).set(t),
+    onServerOk: (t) {
+      ref.read(ultimaSyncProvider.notifier).set(t);
+      ref.read(ultimoRespaldoNubeProvider.notifier).subirSiToca();
+    },
   );
   manager.init();
   ref.onDispose(() => manager.dispose());

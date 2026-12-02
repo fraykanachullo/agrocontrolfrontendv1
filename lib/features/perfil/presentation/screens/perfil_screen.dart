@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../../core/backup/respaldo_nube.dart';
 import '../../../../core/backup/respaldo_service.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/despacho_aviso_provider.dart';
@@ -68,13 +69,74 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
     }
   }
 
-  Future<void> _restaurarRespaldo() async {
+  Future<void> _subirANube() async {
     if (_respaldando) return;
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _respaldando = true);
+    try {
+      await ref.read(ultimoRespaldoNubeProvider.notifier).subirAhora();
+      messenger.showSnackBar(const SnackBar(content: Text('Respaldo guardado en la nube')));
+    } on RespaldoInvalido catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.mensaje)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(mapError(e))));
+    } finally {
+      if (mounted) setState(() => _respaldando = false);
+    }
+  }
+
+  Future<void> _restaurarDeNube() async {
+    if (_respaldando) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final nube = ref.read(respaldoNubeProvider);
+    setState(() => _respaldando = true);
+    File? zip;
+    try {
+      final copias = await nube.listar();
+      if (!mounted) return;
+      if (copias.isEmpty) {
+        messenger.showSnackBar(const SnackBar(content: Text('Aún no tienes respaldos en la nube')));
+        return;
+      }
+      final copia = await showModalBottomSheet<CopiaNube>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final c in copias)
+                ListTile(
+                  leading: Icon(LucideIcons.cloudDownload, color: AppColors.accent),
+                  title: Text(DateFormat("EEEE d MMM, HH:mm", 'es').format(c.fecha)),
+                  subtitle: Text('${_numero.format(c.bytes / 1048576)} MB'),
+                  onTap: () => Navigator.of(ctx).pop(c),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (copia == null || !mounted) return;
+      zip = await nube.bajar(copia);
+    } on RespaldoInvalido catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.mensaje)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(mapError(e))));
+    } finally {
+      if (mounted) setState(() => _respaldando = false);
+    }
+    if (zip != null && mounted) await _confirmarYRestaurar(zip);
+  }
+
+  Future<void> _restaurarRespaldo() async {
+    if (_respaldando) return;
     final elegido = await FilePicker.platform.pickFiles(type: FileType.any);
     final ruta = elegido?.files.single.path;
     if (ruta == null || !mounted) return;
+    await _confirmarYRestaurar(File(ruta));
+  }
 
+  Future<void> _confirmarYRestaurar(File archivo) async {
+    final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -93,7 +155,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
 
     setState(() => _respaldando = true);
     try {
-      await RespaldoService().restaurar(File(ruta));
+      await RespaldoService().restaurar(archivo);
       await ref.read(campanaListProvider.notifier).loadCampanas();
       ref.invalidate(terrenosProvider);
       await ref.read(syncManagerProvider).refreshPendingCount();
@@ -209,6 +271,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
     final version = ref.watch(_versionProvider).value;
     final modo = ref.watch(themeModeProvider);
     final ultimoRespaldo = ref.watch(ultimoRespaldoProvider);
+    final ultimoNube = ref.watch(ultimoRespaldoNubeProvider);
 
     return AgroBackground(
       child: Scaffold(
@@ -319,6 +382,21 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
             const SizedBox(height: 22),
             const SectionHeader(title: 'Respaldo'),
             _Group(children: [
+              _Tile(
+                icon: LucideIcons.cloudUpload,
+                iconColor: ultimoNube == null ? AppColors.warning : null,
+                title: 'Respaldar en la nube',
+                subtitle: ultimoNube == null
+                    ? 'Se sube solo una vez al día con Wi-Fi. Toca para hacerlo ahora'
+                    : 'Último ${haceCuanto(ultimoNube)} · se sube solo una vez al día',
+                onTap: _subirANube,
+              ),
+              _Tile(
+                icon: LucideIcons.cloudDownload,
+                title: 'Restaurar de la nube',
+                subtitle: 'Elige una de tus últimas copias',
+                onTap: _restaurarDeNube,
+              ),
               _Tile(
                 icon: LucideIcons.download,
                 iconColor: ultimoRespaldo == null ? AppColors.warning : null,

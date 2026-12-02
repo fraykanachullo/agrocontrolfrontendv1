@@ -16,6 +16,9 @@ class AppConfig {
     defaultValue: 'http://10.116.14.84/api',
   );
 
+  /// ID de cliente OAuth "Aplicación web" de Google. Vacío: sin botón de Google.
+  static const String googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+
   static const String apiVersion = 'v1';
   static const String apiPrefix = '$apiBaseUrl/$apiVersion';
 

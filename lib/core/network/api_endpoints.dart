@@ -7,6 +7,7 @@ class ApiEndpoints {
 
   // ── Auth ──
   static const String login = '$_base/auth/login';
+  static const String google = '$_base/auth/google';
   static const String register = '$_base/auth/register';
   static const String logout = '$_base/auth/logout';
   static const String me = '$_base/auth/me';
@@ -43,6 +44,10 @@ class ApiEndpoints {
 
   // ── Evidencias ──
   static const String evidencias = '$_base/evidencias';
+
+  // ── Respaldos ──
+  static const String respaldos = '$_base/respaldos';
+  static String respaldoDescargar(int id) => '$_base/respaldos/$id/descargar';
 
   // ── Reportes (Premium) ──
   static String reportePdf(String campanaId) =>

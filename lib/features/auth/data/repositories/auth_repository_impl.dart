@@ -1,10 +1,15 @@
+import 'package:dio/dio.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/cuenta_suspendida.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../datasources/auth_local_datasource.dart';
+import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
+
+/// El servidor contestó (aunque sea para rechazar): no es falta de señal.
+bool _respondioElServidor(Object e) => e is DioException && e.response != null && (e.response!.statusCode ?? 500) < 500;
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDatasource _remote;
@@ -14,22 +19,43 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<User> login(String email, String password) async {
-    // Try online first
+    await _local.asegurarDueno(email);
     try {
-      final response = await _remote.login(email, password);
-      await _local.saveToken(response.token);
-      await _local.saveUser(response.user);
-      await _local.saveUserToDb(response.user, password: password);
-      return response.user;
+      return await _guardarSesion(await _remote.login(email, password), password: password);
     } catch (e) {
       // Cuenta suspendida desde el panel: se avisa en vez de entrar sin conexión.
       if (esCuentaSuspendida(e)) throw const ServerException(message: mensajeCuentaSuspendida, statusCode: 403);
-      // Fallback to offline login
       final user = await _local.loginOffline(email, password);
-      if (user != null) {
-        await _local.saveUser(user);
-        return user;
+      if (user == null) rethrow;
+      // Cuenta creada sin señal que el servidor aún no conoce: se crea ahora,
+      // así sus datos por fin pueden subir.
+      if (_respondioElServidor(e)) {
+        try {
+          return await _guardarSesion(
+            await _remote.register(
+              nombre: user.nombreCompleto,
+              email: email,
+              password: password,
+              passwordConfirmation: password,
+            ),
+            password: password,
+          );
+        } catch (_) {
+          // El correo ya existe con otra contraseña: entra solo sin conexión.
+        }
       }
+      await _local.saveUser(user);
+      return user;
+    }
+  }
+
+  @override
+  Future<User> loginGoogle(String idToken, String email) async {
+    await _local.asegurarDueno(email);
+    try {
+      return await _guardarSesion(await _remote.loginGoogle(idToken));
+    } catch (e) {
+      if (esCuentaSuspendida(e)) throw const ServerException(message: mensajeCuentaSuspendida, statusCode: 403);
       rethrow;
     }
   }
@@ -40,19 +66,22 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
+    await _local.asegurarDueno(email);
     try {
-      final response = await _remote.register(
-        nombre: nombre,
-        email: email,
+      return await _guardarSesion(
+        await _remote.register(
+          nombre: nombre,
+          email: email,
+          password: password,
+          passwordConfirmation: password,
+        ),
         password: password,
-        passwordConfirmation: password,
       );
-      await _local.saveToken(response.token);
-      await _local.saveUser(response.user);
-      await _local.saveUserToDb(response.user, password: password);
-      return response.user;
-    } catch (_) {
-      // Offline: create locally
+    } catch (e) {
+      // El servidor dijo que no (correo ya registrado, dato inválido): no se
+      // crea una cuenta local que nunca podría sincronizar.
+      if (_respondioElServidor(e)) rethrow;
+      // Sin señal: se crea en el teléfono y sube al entrar con internet.
       final user = UserModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         nombreCompleto: nombre,
@@ -62,8 +91,17 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       await _local.saveUserToDb(user, password: password);
       await _local.saveUser(user);
+      await _local.guardarDueno(email);
       return user;
     }
+  }
+
+  Future<User> _guardarSesion(AuthResponseModel r, {String? password}) async {
+    await _local.saveToken(r.token);
+    await _local.saveUser(r.user);
+    await _local.saveUserToDb(r.user, password: password);
+    await _local.guardarDueno(r.user.email);
+    return r.user;
   }
 
   @override
@@ -113,7 +151,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<User?> getCachedUser() async {
-    return await _local.getCachedUser();
+    final user = await _local.getCachedUser();
+    // Teléfonos que ya usaban la app: su dueño es quien tiene la sesión abierta.
+    if (user != null) await _local.guardarDueno(user.email);
+    return user;
   }
 
   @override

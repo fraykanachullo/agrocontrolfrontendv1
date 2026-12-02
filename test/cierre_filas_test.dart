@@ -43,7 +43,7 @@ Planilla _hoja(List<Map<String, dynamic>> filas) => Planilla(
 
 Map<String, dynamic> _fila(int a, int b, {bool? cerrada}) => {
       'calidades': {'I': a, 'II': b},
-      if (cerrada != null) 'cerrada': cerrada,
+      'cerrada': ?cerrada,
     };
 
 void main() {

@@ -19,6 +19,11 @@ class AuthRemoteDatasource {
     return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<AuthResponseModel> loginGoogle(String idToken) async {
+    final response = await _dioClient.post(ApiEndpoints.google, data: {'id_token': idToken});
+    return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<AuthResponseModel> register({
     required String nombre,
     required String email,
