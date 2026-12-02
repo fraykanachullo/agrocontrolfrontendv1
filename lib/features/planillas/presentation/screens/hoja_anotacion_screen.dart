@@ -13,6 +13,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_pieces.dart';
 import '../../../../core/widgets/glass.dart';
 import '../../../cuaderno/data/datasources/evidencia_local_datasource.dart';
+import '../../domain/entities/cierre_filas.dart';
 import '../../domain/entities/planilla.dart';
 import '../../domain/entities/plantilla_cultivo.dart';
 import 'compartir_hoja_screen.dart';
@@ -47,7 +48,8 @@ class HojaAnotacionScreen extends ConsumerStatefulWidget {
 class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with WidgetsBindingObserver {
   late List<Calidad> _calidades;
   late List<List<int>> _celdas; // [fila][calidad]
-  final List<(List<Calidad>, List<List<int>>)> _historial = [];
+  late CierreFilas _cierre;
+  final List<(List<Calidad>, List<List<int>>, List<bool>)> _historial = [];
 
   DateTime _fecha = DateTime.now();
   String _destino = '';
@@ -102,6 +104,9 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
         : [
             for (final f in filas) [for (final c in _calidades) (((f as Map)['calidades'] as Map?)?[c.codigo] as num?)?.toInt() ?? 0],
           ];
+    _cierre = filas.isEmpty
+        ? CierreFilas.vacias(_celdas.length)
+        : CierreFilas.desdePayload(filas, [for (var f = 0; f < _celdas.length; f++) _totalFila(f)]);
 
     if (p != null) {
       _fecha = DateTime.tryParse(p.fecha) ?? DateTime.now();
@@ -181,7 +186,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
   // ── Edición ──
 
   void _snapshot() {
-    _historial.add((List.of(_calidades), [for (final f in _celdas) List.of(f)]));
+    _historial.add((List.of(_calidades), [for (final f in _celdas) List.of(f)], _cierre.copia()));
     if (_historial.length > 50) _historial.removeAt(0);
     _marcar();
   }
@@ -195,10 +200,11 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
 
   void _deshacer() {
     if (_historial.isEmpty) return;
-    final (cal, celdas) = _historial.removeLast();
+    final (cal, celdas, cerradas) = _historial.removeLast();
     setState(() {
       _calidades = cal;
       _celdas = celdas;
+      _cierre.restaurar(cerradas);
       _sel = null;
     });
     _marcar();
@@ -206,11 +212,83 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
 
   void _seleccionar(int fila, int col) {
     if (_liquidada) return;
+    // Fila terminada: no se toca por accidente, primero se pregunta.
+    if (!_cierre.editable(fila)) {
+      _avisarFilaCerrada(fila, col);
+      return;
+    }
     HapticFeedback.selectionClick();
+    _salirDeFila(fila);
     setState(() {
       _sel = (fila, col);
       _escribiendo = false;
     });
+  }
+
+  /// Quita la selección (toque fuera, "Listo"): una fila en corrección se
+  /// vuelve a cerrar; una fila a medio anotar sigue abierta.
+  void _deseleccionar() {
+    if (_sel == null) return;
+    _salirDeFila(null);
+    setState(() => _sel = null);
+  }
+
+  /// La selección deja su fila para ir a [hacia]: si corresponde, la cierra,
+  /// la guarda al instante y lo avisa.
+  void _salirDeFila(int? hacia) {
+    final sel = _sel;
+    if (sel == null) return;
+    final cerrada = _cierre.alSalir(sel.$1, hacia, conDatos: _totalFila(sel.$1) > 0);
+    if (cerrada != null) _filaCerrada(cerrada);
+  }
+
+  void _filaCerrada(int f) {
+    // "Deshacer" ya no puede cambiar una fila cerrada sin que se note.
+    _historial.clear();
+    HapticFeedback.mediumImpact();
+    _dirty = true;
+    _guardarCuandoSePueda();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        duration: const Duration(milliseconds: 1600),
+        content: Text('✓ Fila ${f + 1} cerrada · ${_totalFila(f)} ${_envase}s'),
+      ));
+  }
+
+  /// Guarda ya; si había un guardado a medias, guarda otra vez al terminar
+  /// para que lo último también quede en el teléfono.
+  Future<void> _guardarCuandoSePueda() async {
+    await _guardarYa();
+    if (_dirty && mounted) await _guardarYa();
+  }
+
+  Future<void> _avisarFilaCerrada(int fila, int col) async {
+    HapticFeedback.heavyImpact();
+    final corregir = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (_) => _FilaCerrada(
+        numero: fila + 1,
+        total: _totalFila(fila),
+        envase: _envase,
+        valores: [for (var c = 0; c < _calidades.length; c++) (_calidades[c].codigo, _celdas[fila][c])],
+      ),
+    );
+    if (corregir != true || !mounted) return;
+    _salirDeFila(null);
+    setState(() {
+      _cierre.corregir(fila);
+      _sel = (fila, col);
+      _escribiendo = false;
+    });
+  }
+
+  void _cerrarFila(int f) {
+    setState(() {
+      _cierre.cerrar(f);
+      if (_sel?.$1 == f) _sel = null;
+    });
+    _filaCerrada(f);
   }
 
   void _setCelda(int value) {
@@ -242,46 +320,57 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
   void _siguiente() {
     final sel = _sel;
     if (sel == null) return;
-    var (f, c) = sel;
-    if (c < _calidades.length - 1) {
-      c++;
-    } else if (f < _celdas.length - 1) {
-      f++;
-      c = 0;
-    } else {
-      setState(() => _sel = null);
-      return;
-    }
-    _seleccionar(f, c);
+    final (f, c) = sel;
+    if (c < _calidades.length - 1) return _seleccionar(f, c + 1);
+    // Última calidad: la fila se cierra y se sigue en la próxima abierta.
+    if (_cierre.corrigiendo == f) return _deseleccionar();
+    final proxima = _cierre.siguienteAbierta(f);
+    if (proxima != null) return _seleccionar(proxima, 0);
+    if (_totalFila(f) > 0) return _cerrarFila(f);
+    setState(() => _sel = null);
   }
 
   void _agregarFila() {
     _snapshot();
-    setState(() => _celdas.add(List.filled(_calidades.length, 0)));
+    setState(() {
+      _celdas.add(List.filled(_calidades.length, 0));
+      _cierre.agregar();
+    });
   }
 
   Future<void> _opcionesFila(int f) async {
     if (_liquidada) return;
-    final borrar = await showModalBottomSheet<bool>(
+    // Cerrada: para borrarla también hay que abrirla primero.
+    if (!_cierre.editable(f)) return _avisarFilaCerrada(f, 0);
+    final accion = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (_totalFila(f) > 0)
+              ListTile(
+                leading: Icon(LucideIcons.circleCheckBig, color: AppColors.accent),
+                title: Text('Cerrar fila ${f + 1}'),
+                subtitle: Text('${_totalFila(f)} ${_envase}s'),
+                onTap: () => Navigator.of(ctx).pop('cerrar'),
+              ),
             ListTile(
               leading: Icon(LucideIcons.trash2, color: AppColors.error),
               title: Text('Eliminar fila ${f + 1}', style: TextStyle(color: AppColors.error)),
               subtitle: Text('${_totalFila(f)} bultos'),
-              onTap: () => Navigator.of(ctx).pop(true),
+              onTap: () => Navigator.of(ctx).pop('eliminar'),
             ),
           ],
         ),
       ),
     );
-    if (borrar != true) return;
+    if (accion == 'cerrar') return _cerrarFila(f);
+    if (accion != 'eliminar') return;
     _snapshot();
     setState(() {
       _celdas.removeAt(f);
+      _cierre.quitar(f);
       _sel = null;
     });
   }
@@ -426,6 +515,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
           'fila': f + 1,
           'calidades': {for (var c = 0; c < _calidades.length; c++) _calidades[c].codigo: _celdas[f][c]},
           'total': _totalFila(f),
+          'cerrada': _cierre.cerrada(f),
         },
     ],
     'columnas': {for (var c = 0; c < _calidades.length; c++) _calidades[c].codigo: _totalCol(c)},
@@ -507,7 +597,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
   /// el detalle por fila y calidad (RF-COS-10) y deja la hoja como enviada.
   /// Después se puede seguir corrigiendo hasta que llegue la liquidación.
   Future<void> _cerrarYEnviar() async {
-    setState(() => _sel = null);
+    _deseleccionar();
     if (_total == 0) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La hoja está vacía')));
       return;
@@ -544,7 +634,15 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
       if (!mounted) return;
     }
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      // Lo que se envía queda terminado: cambiarlo después es una corrección.
+      for (var f = 0; f < _celdas.length; f++) {
+        if (_totalFila(f) > 0) _cierre.cerrar(f);
+      }
+      _historial.clear();
+      _dirty = true;
+    });
     final messenger = ScaffoldMessenger.of(context);
     try {
       await _guardarYa();
@@ -663,7 +761,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
           backgroundColor: Colors.transparent,
           appBar: _appBar(),
           body: GestureDetector(
-            onTap: () => setState(() => _sel = null),
+            onTap: _deseleccionar,
             behavior: HitTestBehavior.translucent,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -838,7 +936,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
       body: SafeArea(
         bottom: false,
         child: GestureDetector(
-          onTap: () => setState(() => _sel = null),
+          onTap: _deseleccionar,
           behavior: HitTestBehavior.translucent,
           child: Column(
             children: [
@@ -974,7 +1072,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
         ),
         const SizedBox(height: 6),
         Text(
-          'Mantén presionada una calidad o el número de fila para editarla o quitarla.',
+          'Al pasar a la fila siguiente, la anterior se cierra con ✓. Mantén presionada una calidad o el número de fila para más opciones.',
           style: Theme.of(context).textTheme.labelSmall,
           textAlign: TextAlign.center,
         ),
@@ -1043,18 +1141,44 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
   Widget _filaWidget(int f, double anchoFila, double anchoCelda, double anchoTotal, double alto) {
     // El total por fila es libre (depende del camión): solo ayuda a revisar el orden.
     final total = _totalFila(f);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+    final bloqueada = !_cierre.editable(f);
+    final corrigiendo = _cierre.corrigiendo == f;
+    final activa = _sel?.$1 == f;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: corrigiendo
+            ? AppColors.warning.withValues(alpha: 0.16)
+            : bloqueada
+                ? AppColors.accent.withValues(alpha: 0.10)
+                : null,
+      ),
       child: Row(
         children: [
           GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: bloqueada ? () => _seleccionar(f, 0) : null,
             onLongPress: () => _opcionesFila(f),
             child: SizedBox(
+              key: ValueKey('fila-$f-${corrigiendo ? 'corrigiendo' : bloqueada ? 'cerrada' : 'abierta'}'),
               width: anchoFila,
-              child: Text(
-                (f + 1).toString().padLeft(2, '0'),
-                textAlign: TextAlign.center,
-                style: AppTheme.display(fontSize: 13, color: AppColors.textMuted),
+              height: alto,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    (f + 1).toString().padLeft(2, '0'),
+                    style: AppTheme.display(
+                      fontSize: 13,
+                      color: corrigiendo ? AppColors.warning : bloqueada || activa ? AppColors.accent : AppColors.textMuted,
+                    ),
+                  ),
+                  if (corrigiendo)
+                    Icon(LucideIcons.pencil, size: 13, color: AppColors.warning, semanticLabel: 'corrigiendo')
+                  else if (bloqueada)
+                    Icon(LucideIcons.circleCheckBig, size: 14, color: AppColors.accent, semanticLabel: 'cerrada'),
+                ],
               ),
             ),
           ),
@@ -1063,7 +1187,7 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
               width: anchoCelda,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: _Celda(valor: _celdas[f][c], seleccionada: _sel == (f, c), alto: alto, onTap: () => _seleccionar(f, c)),
+                child: _Celda(valor: _celdas[f][c], seleccionada: _sel == (f, c), alto: alto, bloqueada: bloqueada, onTap: () => _seleccionar(f, c)),
               ),
             ),
           SizedBox(
@@ -1201,8 +1325,14 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Row(
                 children: [
-                  Text('Fila ${f + 1} · ${_calidades[c].codigo} ${_calidades[c].nombre}', style: text.titleSmall),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      '${_cierre.corrigiendo == f ? 'Corrigiendo fila' : 'Fila'} ${f + 1} · ${_calidades[c].codigo} ${_calidades[c].nombre}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall?.copyWith(color: _cierre.corrigiendo == f ? AppColors.warning : null),
+                    ),
+                  ),
                   Text('${_celdas[f][c]}', style: AppTheme.display(fontSize: 22, color: AppColors.accent)),
                 ],
               ),
@@ -1240,18 +1370,18 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
             ),
             Row(
               children: [
-                tecla(Text('Listo', style: text.labelLarge), () => setState(() => _sel = null)),
+                tecla(Text('Listo', style: text.labelLarge), _deseleccionar),
                 numero(0),
                 tecla(
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Siguiente',
+                        c == _calidades.length - 1 ? 'Cerrar fila' : 'Siguiente',
                         style: text.labelLarge?.copyWith(color: AppColors.onAccent, fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(width: 4),
-                      Icon(LucideIcons.arrowRight, color: AppColors.onAccent, size: 18),
+                      Icon(c == _calidades.length - 1 ? LucideIcons.check : LucideIcons.arrowRight, color: AppColors.onAccent, size: 18),
                     ],
                   ),
                   _siguiente,
@@ -1271,13 +1401,69 @@ class _HojaAnotacionScreenState extends ConsumerState<HojaAnotacionScreen> with 
 //  Piezas
 // ═══════════════════════════════════════════════
 
+/// Se tocó una fila terminada: muestra lo anotado y pregunta si corregir.
+class _FilaCerrada extends StatelessWidget {
+  final int numero;
+  final int total;
+  final String envase;
+  final List<(String, int)> valores;
+
+  const _FilaCerrada({required this.numero, required this.total, required this.envase, required this.valores});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.lock, color: AppColors.accent),
+                const SizedBox(width: 10),
+                Expanded(child: Text('La fila $numero ya está cerrada', style: text.titleMedium)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${valores.where((v) => v.$2 > 0).map((v) => '${v.$1}: ${v.$2}').join(' · ')}\nTotal: $total ${envase}s',
+              style: text.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            AgroActionButton(
+              label: 'No tocar, seguir anotando',
+              icon: LucideIcons.check,
+              primary: true,
+              height: 52,
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+            const SizedBox(height: 8),
+            AgroActionButton(
+              label: 'Corregir la fila $numero',
+              icon: LucideIcons.pencil,
+              height: 48,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Celda extends StatelessWidget {
   final int valor;
   final bool seleccionada;
   final double alto;
+
+  /// Fila cerrada: se lee, pero no se escribe encima.
+  final bool bloqueada;
   final VoidCallback onTap;
 
-  const _Celda({required this.valor, required this.seleccionada, required this.onTap, this.alto = 40});
+  const _Celda({required this.valor, required this.seleccionada, required this.onTap, this.alto = 40, this.bloqueada = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1288,7 +1474,9 @@ class _Celda extends StatelessWidget {
         height: alto,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: seleccionada
+          color: bloqueada
+              ? Colors.transparent
+              : seleccionada
               ? AppColors.accent.withValues(alpha: 0.22)
               : (valor > 0 ? AppColors.accentSoft : AppColors.track.withValues(alpha: AppColors.palette.isDark ? 0.25 : 0.45)),
           borderRadius: BorderRadius.circular(10),
